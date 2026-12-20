@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNC Practice Lab • Industrial workspace</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1015;--panel:#131b23;--line:#2a3642;--ink:#edf3f7;--muted:#a4b4c4;--accent:#ffb354;--cyan:#6cdbed;--radius:14px;--space:24px;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Segoe UI',sans-serif}header{border-bottom:1px solid var(--line);background:#10171e}
+main,nav{width:min(1240px,92%);margin:auto}nav,.row,.bar,footer{display:flex;align-items:center;gap:12px}nav{height:76px}.brand{font-size:20px;letter-spacing:-.6px;font-weight:700;margin-right:auto}.brand span{font-weight:400;color:var(--muted)}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:transparent;padding:10px 15px}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:var(--cyan);background:#223341}:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+h1{font-size:clamp(27px,3vw,40px);letter-spacing:-1.2px;margin:4px 0}h2{font-size:23px;margin:0;letter-spacing:-.6px}p{color:var(--muted);margin:10px 0 20px}.small,small{font:13px var(--mono);color:var(--muted)}.tag{font:700 12px var(--mono);letter-spacing:1.5px;color:var(--cyan)}
+.row,footer{justify-content:space-between}.title{margin:38px 0 22px}.track{display:flex;gap:5px;margin-top:9px}.track i{height:5px;background:var(--line);flex:1;border-radius:4px}.track .done{background:var(--cyan)}
+section{display:grid;grid-template-columns:1.62fr 1fr;gap:20px}article,aside,dialog{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}article{display:flex;flex-direction:column}.bar{padding:16px 20px;justify-content:space-between}.bar button{padding:5px 10px}.plot{background:#0c141c;flex:1;display:grid;align-items:center;border-block:1px solid var(--line)}svg{width:100%;display:block}text{font:16px var(--mono);fill:var(--muted)}.bright{fill:var(--cyan)}.gold{fill:var(--accent)}.legend{font-size:13px;color:var(--muted);flex-wrap:wrap}.legend b{color:var(--accent)}aside,dialog{padding:var(--space)}
+.tabs{display:flex;gap:5px;padding:4px;background:var(--bg);border-radius:10px;margin-bottom:24px}.tabs button{flex:1;padding:10px 2px;border-color:transparent}.tabs [aria-pressed=true]{color:var(--accent);background:#30261d;border-color:#705132}
+label{display:flex;align-items:center;gap:12px;margin:12px 0;font:600 18px var(--mono);color:var(--cyan)}input{min-width:0;width:100%;background:var(--bg);font:18px var(--mono);padding:13px;color:var(--ink)}input[aria-invalid=true]{border-color:#ff9288}.primary,.primary:hover{color:#17130d;background:var(--accent);border:0;width:100%;font-size:16px;padding:14px;margin-top:18px}.primary:hover{filter:brightness(1.1)}.tools{display:flex;gap:10px;margin-top:12px}.tools button{flex:1}.message:not(:empty){margin-top:16px;padding:13px;background:#0c141c;border-left:3px solid var(--cyan);font-size:15px;white-space:pre-line}
+footer{margin:20px 0 32px}dialog{width:min(460px,94%);color:var(--ink)}dialog::backdrop{background:#000a}article.expanded{position:fixed;inset:2%;z-index:2;box-shadow:0 0 0 100vmax #000b}.expanded svg{max-height:calc(96dvh - 140px)}
+@media(max-width:850px){section{grid-template-columns:1fr}.title{margin:22px 0 14px}nav{height:62px}.brand{font-size:17px}.bar,aside{padding:15px}nav button{padding:7px}.legend{font-size:12px}.small,small{font-size:12px}.title,footer{flex-wrap:wrap}.title .small{width:100%}text{font-size:19px}}
+
+:root{--radius:9px;--accent:#ffb052;--cyan:#62e0ed;--panel:#131c25}
+nav{height:64px}main,nav{width:min(1440px,94%)}.title{margin:24px 0 18px}
+section{grid-template-columns:minmax(0,1.95fr) minmax(358px,1fr);align-items:start}
+aside{border-top:3px solid var(--accent)}article{background:#0c141c}
+.bar{padding:10px 15px;background:var(--panel);flex-wrap:wrap}
+.controls{display:flex;gap:6px}.controls button{min-width:36px;min-height:36px;font:15px var(--mono)}
+#plan{cursor:grab;touch-action:none}#plan:active{cursor:grabbing}
+text{paint-order:stroke;stroke:#0c141c;stroke-width:4px;stroke-linejoin:round}
+#message{font-size:15px;overflow-wrap:anywhere}#message[data-type=bad]{border-color:#ff898a}
+#message[data-type=ok]{border-color:#77e5ad}
+label{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 14px}
+label span{width:28px}input{background:none;border:0;border-left:1px solid var(--line);border-radius:0}label:has([aria-invalid=true]){border-color:#ff898a}
+small{font-size:14px}.key{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.key span{color:var(--cyan)}
+.tabs{margin-bottom:18px}.tabs button{font-size:14px}.spec{padding:14px 16px;border-left:3px solid var(--cyan);background:#122832;line-height:1.6;color:#d4ebf4;font-size:15px}
+.primary{margin-top:15px}#count{font-size:14px}
+#full{width:98vw;max-width:98vw;padding:0;border:0;max-height:98dvh;background:#0c141c}
+#full svg{max-height:calc(98dvh - 150px)}
+button:disabled{opacity:.45;cursor:default}.tools button{padding:10px 5px}
+@media(max-width:900px){section{grid-template-columns:1fr}.title{margin:18px 0}.title .small{width:auto}aside{padding:16px}main{max-width:730px}}
+@media(max-width:520px){.title .small{width:100%}.tag{font-size:11px}.controls{width:100%}.controls button{flex:1;min-height:42px}.controls button:last-child{flex:2}.legend{gap:6px}.legend small{font-size:12px}.title{gap:4px}.brand{font-size:16px}nav{gap:6px}nav button{font-size:12px}.tabs button{font-size:12px}.bar{padding:9px}.spec{font-size:14px}footer{justify-content:center}}
+
+:root{--panel:#131b23;--accent:#ffb354;--cyan:#6cdbed;--radius:8px}
+body{background:linear-gradient(165deg,#111c26,transparent 42vh),var(--bg);min-height:100vh}
+main,nav{width:min(1360px,94%)}
+header{box-shadow:0 3px 14px #0002}
+
+article,aside{box-shadow:0 12px 30px #0002}
+.title{margin:22px 0 16px}h1{line-height:1.14;margin-top:8px;letter-spacing:-1px}
+.tag,.eyebrow,.key strong{font:600 12px/1.4 var(--mono);letter-spacing:1.4px}
+.eyebrow{color:var(--muted);margin-bottom:12px}
+.key strong{color:var(--cyan)}
+.controls button,button{border-radius:5px}
+.controls button{background:#0e161e}
+.controls button:hover{border-color:var(--cyan)}
+button[aria-pressed=true]:not(.tabs button){border-color:var(--cyan);color:var(--cyan)}
+.readout{display:grid;grid-template-columns:1.4fr 1fr 1fr;background:var(--line);gap:1px;border-bottom:1px solid var(--line)}
+.readout>div{background:#0e161e;padding:12px 16px;display:grid;gap:4px}
+.readout span{font:12px var(--mono);color:var(--muted);letter-spacing:1px}
+.readout b{font:500 18px var(--mono);color:var(--ink)}
+.readout b em{font-style:normal;color:var(--cyan)}
+.readout div:last-child b{color:var(--accent)}
+aside{padding:20px;min-width:0}
+.spec{background:transparent;border:0;padding:12px 0;color:var(--muted)}
+.track{height:6px}.track i{border-radius:1px}
+#plan{touch-action:pan-y}#plan[data-zoom=true]{touch-action:none}
+#plan text{font-weight:500}
+#attempt text{fill:#ff9999}
+#plan:focus-visible{outline-offset:-3px}
+#guide circle{stroke-width:2.2}
+#tip{fill:#0c141c;stroke:var(--accent);stroke-width:2.5}
+#tip path{stroke-width:1.5}
+#trace{color:var(--accent)}
+.entry{display:flex;gap:6px;margin:12px 0;min-width:0}
+.entry label{flex:1;min-width:0;margin:0}
+.entry button{font:21px var(--mono);min-width:48px;color:var(--cyan);background:#0d151d;padding:0}
+.entry input{font-size:20px;font-variant-numeric:tabular-nums}
+.entry label:focus-within{border-color:var(--cyan)}
+.entry input:focus{outline:0}
+#coach:not([hidden]){padding:14px;background:#0d171f;border:1px solid #304450;border-radius:5px;margin-top:12px}
+#coach p{font-size:15px;color:#d8e7ef;margin:10px 0 0}
+#coach button{padding:5px 9px;font:14px var(--mono)}
+#coach .row{gap:6px}
+#coach .row strong{font:13px var(--mono);color:var(--cyan);margin-right:auto}
+#solution{width:min(500px,96vw)}
+#solution ol{padding-left:24px}#solution li{margin:16px 0}#solution li::marker{color:var(--cyan);font-weight:bold}
+#solution code{display:block;background:var(--bg);padding:10px;color:var(--accent);font:16px/1.6 var(--mono);overflow-wrap:anywhere}
+#solution p{margin:4px 0 9px;line-height:1.45}
+#solution small{color:var(--accent)}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+@media(max-width:1050px){.readout b{font-size:15px}.readout>div{padding:10px}.controls{flex-wrap:wrap}}
+@media(max-width:900px){main{max-width:710px}.title{margin:16px 0}aside{padding:16px}}
+@media(max-width:540px){.readout{grid-template-columns:1fr 1fr}.readout div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.readout span{font-size:11px}.controls button{padding:5px 7px}.title .small{display:flex;align-items:center;gap:12px}.track{flex:1;margin:0}.readout>div{padding:8px}.bar{gap:7px}.legend{font-size:12px}.legend .key{gap:8px}.legend small{display:none}.title h1{font-size:27px}.spec{font-size:14px}footer small{display:none}#full svg{max-height:calc(98dvh - 225px)}}
+@media(max-width:430px){.readout span{font-size:10px;letter-spacing:0}.readout b{font-size:14px}.entry label{gap:6px;padding:0 8px}.entry input{padding:12px 8px}.controls{gap:4px}.controls button{font-size:13px}.tabs button{font-size:12px}}
+dialog{overflow:auto;max-height:90dvh} #full{overflow:auto}</style>
+<header><nav><svg style="width:37px" viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="var(--accent)" stroke-width="4" d="M34 12 20 4 6 12v16l14 8 14-8M6 12l14 8 14-8M20 20v16"/><circle cx="20" cy="20" r="4" fill="var(--ink)"/></svg><div class="brand">CNC <span>Practice Lab</span></div><button id="progress">My progress</button></nav></header>
+<main><div class="row title"><div><div class="tag">SET 9088 &nbsp; / &nbsp; STANDARD &nbsp; / &nbsp; Q01</div><h1>Angled wall</h1></div>
+<div class="small"><span id="count"></span><div class="track"><i></i><i></i></div></div></div>
+<section><div id="dock"><article id="drawing"><div class="bar"><div class="key"><strong>XY PLANE</strong><small>INCHES</small></div>
+<div class="controls"><button id="trace" aria-label="Trace the movement from B to C">▷ Trace</button><button id="out" aria-label="Zoom out">−</button><button id="reset" title="Reset view">100%</button><button id="in" aria-label="Zoom in">+</button><button id="expand">Expand</button></div></div>
+<div class="readout"><div><span>START B</span><b><em>X</em> −1.0000 &nbsp;<em>Y</em> −0.8500</b></div><div><span>WALL / LEFT OF ZERO</span><b>0.3750 in</b></div><div><span>INCLINATION</span><b>40°</b></div></div><div class="plot"><svg id="plan" tabindex="0" viewBox="0 0 660 420" role="img" aria-label="B at minus one, minus 0.8500. The segment rises 40 degrees to C on the vertical wall X minus 0.3750. Origin at upper right.">
+<defs><pattern id="grid" width="40" height="40" x="20" y="0" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#20303e" fill="none"/></pattern><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#364c5b"/></pattern></defs>
+<defs><pattern id="minor" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" stroke="#17232f" opacity=".68" fill="none"/></pattern></defs>
+<rect width="660" height="420" fill="url(#minor)"/>
+<rect x="-900" y="-900" width="2460" height="2220" fill="url(#grid)"/><rect opacity="0" width="660" height="420" fill="url(#grid)"/>
+<path d="M30 80H635M540 20V400" stroke="#526779"/><path d="M635 80l-10 -5v10zM540 20l-5 10h10z" fill="#8496a5"/>
+<text x="614" y="65">X</text><text x="551" y="34">Y</text><text x="558" y="109">Work zero</text>
+<path d="M420 110h20V372H100v-20h320z" fill="url(#hatch)"/><path d="M100 352H420V110" fill="none" stroke="#b0c5d5" stroke-width="3"/>
+<path d="M420 99V42M420 51H540" stroke="var(--cyan)"/><path d="M420 51l10 -4v8zM540 51l-10 -4v8z" fill="var(--cyan)"/><text x="480" y="36" text-anchor="middle" class="bright">0.3750</text>
+<path d="M50 80V352H94" stroke="var(--cyan)" fill="none"/><path d="M50 80l-4 10h8zM50 352l-4 -10h8z" fill="var(--cyan)"/><text transform="translate(37 245) rotate(-90)" class="bright">0.8500</text>
+<path d="M220 352L420 184.18V352Z" fill="#ffb3540c"/><path d="M220 352L420 184.18" stroke="var(--accent)" stroke-width="4"/>
+<path d="M288 352A68 68 0 0 0 272.09 308.29" stroke="var(--accent)" stroke-width="2" fill="none"/><text x="300" y="325" class="gold">40°</text>
+<g stroke="var(--accent)" fill="#10171e" stroke-width="3"><circle cx="220" cy="352" r="6"/><circle cx="420" cy="184.18" r="6"/></g>
+<text x="121" y="336" class="gold">Start B</text><text x="394" y="170" class="gold">C</text><text x="220" y="397" text-anchor="middle">(-1.0000, -0.8500)</text><g id="guide"></g><g id="lesson" fill="none" stroke="var(--cyan)" stroke-width="3" stroke-dasharray="7 5"></g><g id="attempt"></g>
+<g id="tip" visibility="hidden"><circle r="12"/><path d="M-17 0H17M0 -17V17"/></g>
+</svg></div>
+<div class="bar legend"><div class="key"><b>━ B → C</b><span id="ref"></span></div><small>Zoom to pan · 0.1250 in / major grid</small></div></article>
+<div class="spec">Start B at (−1.0000, −0.8500). Move up and right at 40° from horizontal to C. The wall is 0.3750 in left of work zero.</div></div>
+<aside><div class="eyebrow">01 &nbsp; / &nbsp; POSITIONING MODE</div><div class="tabs"><button id="abs">G90 · Absolute</button><button id="inc">G91 · Incremental</button></div>
+<h2 id="question"></h2><p id="prompt"></p>
+<form id="practice"><div class="eyebrow">02 &nbsp; / &nbsp; YOUR ANSWER</div><div class="entry"><label><span id="xl">X</span><input inputmode="text" required maxlength="20" autocomplete="off" placeholder="0.0000"><small>in</small></label><button type="button" aria-label="Change X sign" id="xsign">±</button></div>
+<div class="entry"><label><span id="yl">Y</span><input inputmode="text" required maxlength="20" autocomplete="off" placeholder="0.0000"><small>in</small></label><button type="button" aria-label="Change Y sign" id="ysign">±</button></div>
+<small>4 decimal places · ±0.001 in</small><button class="primary">Check &amp; plot &nbsp; →</button></form>
+<div role="status" class="message" id="message"></div>
+<div class="tools"><button id="hint" aria-controls="coach" aria-expanded="false">Guided steps</button><button id="solve">Worked solution</button></div><div id="coach" hidden><div class="row"><strong id="phase"></strong><button id="prev" aria-label="Previous hint">←</button><button id="next" aria-label="Next hint">→</button></div><p id="instruction" aria-live="polite"></p></div></aside>
+<dialog id="solution" aria-labelledby="solution-title">
+<small>WORKED SOLUTION &nbsp; / &nbsp; 9088</small>
+<h2 id="solution-title">One move, two answers</h2>
+<ol>
+<li><b>Find the run</b><p>Subtract the starting X from the wall X.</p><code>−0.3750 − (−1.0000) = 0.6250</code></li>
+<li><b>Calculate the rise</b><p>The angle is measured from horizontal. Use degree mode.</p><code>0.6250 × tan(40°) ≈ 0.5244</code></li>
+<li><b>G91 · Movement from B</b><p>The move goes right and up, so both changes are positive.</p><code>ΔX +0.6250 &nbsp; ΔY +0.5244</code></li>
+<li><b>G90 · Position from work zero</b><p>Use the wall X. Add the unrounded rise to the starting Y.</p><code>−0.8500 + rise ≈ −0.3256<br>X −0.3750 &nbsp; Y −0.3256</code></li>
+</ol><button id="return">Back to drawing</button></dialog></section>
+<footer><small>01 &nbsp; / &nbsp; COORDINATE PRACTICE</small><button id="swap"></button></footer></main>
+<dialog id="full" aria-label="Expanded XY drawing"></dialog>
+<dialog id="summary"><h2>Session progress</h2><p id="report"></p><button id="close">Back to practice</button></dialog>
+<script>
+const $=id=>document.getElementById(id),inputs=[...document.querySelectorAll('#practice input')];
+const rise=.625*Math.tan(40*Math.PI/180),answers=[[-.375,-.85+rise],[.625,rise]];
+const states=answers.map(()=>({draft:['',''],tries:0,help:false,solved:'',msg:'',type:'',point:null,invalid:[]}));
+let mode=0,scale=1,x=330,y=210,drag=null;
+const plan=$('plan'), clamp=(n,l,h)=>Math.max(l,Math.min(n,h));
+function paint(){
+ plan.dataset.zoom=String(scale>1);const w=660/scale,h=420/scale;
+ x=clamp(x,w/2,660-w/2); y=clamp(y,h/2,420-h/2);
+ plan.setAttribute('viewBox',[x-w/2,y-h/2,w,h].join(' '));
+ $('reset').textContent=Math.round(scale*100)+'%';
+ $('out').disabled=scale<=1;$('in').disabled=scale>=4;
+ const pt=states[mode].point;
+ $('attempt').innerHTML='';
+ if(!pt)return;
+ const a=clamp(pt[0],x-w/2+12,x+w/2-12),b=clamp(pt[1],y-h/2+12,y+h/2-12);
+ const off=a!==pt[0]||b!==pt[1],angle=Math.atan2(pt[1]-b,pt[0]-a)*180/Math.PI;
+ $('attempt').innerHTML='<g stroke="#ff8489" stroke-width="2" fill="none"><path stroke-dasharray="4 3" d="M420 184.18L'+a+' '+b+'"/><g transform="translate('+a+' '+b+') rotate('+angle+')">'+(off?'<path fill="#ff8489" d="M9 0L-6 -6V6Z"/>':'<circle r="10"/><path d="M-5 -5L5 5M-5 5L5 -5"/>')+'</g></g><text fill="#ff9499" text-anchor="middle" x="'+clamp(a,x-w/2+68,x+w/2-68)+'" y="'+(b>y?b-18:b+28)+'">'+(off?'Off view':'Your point')+'</text>';
+}
+function reset(){scale=1;x=330;y=210;paint()}
+$('reset').onclick=reset;
+function zoom(f){scale=clamp(scale*f,1,4);paint()}
+$('in').onclick=()=>zoom(1.5);$('out').onclick=()=>zoom(1/1.5);
+plan.onpointerdown=e=>{plan.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]};
+plan.onpointermove=e=>{if(!drag)return;const unit=plan.getScreenCTM().a;x=drag[2]-(e.clientX-drag[0])/unit;y=drag[3]-(e.clientY-drag[1])/unit;paint()};
+plan.onpointerup=plan.onpointercancel=plan.onlostpointercapture=()=>drag=null;
+plan.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();x+=({ArrowLeft:-25,ArrowRight:25}[e.key]||0);y+=({ArrowUp:-25,ArrowDown:25}[e.key]||0);paint()};
+$('expand').onclick=()=>{if($('full').open)return $('full').close();$('full').append($('drawing'));$('expand').textContent='Close';$('full').showModal();$('expand').focus()};
+$('full').onclose=()=>{$('dock').prepend($('drawing'));$('expand').textContent='Expand';$('expand').focus()};
+function score(){
+ $('count').textContent=states.filter(s=>s.solved).length+' of 2 modes solved';
+ document.querySelectorAll('.track i').forEach((i,k)=>i.classList.toggle('done',!!states[k].solved));
+}
+function tell(msg,type=''){
+ const s=states[mode];$('message').textContent=s.msg=msg;$('message').dataset.type=s.type=type;
+}
+function show(m){
+ mode=m;const s=states[m];closeGuide();
+ ['abs','inc'].forEach((id,i)=>$(id).setAttribute('aria-pressed',m===i));
+ $('question').textContent=m?'How far does each axis move?':'Where is point C?';
+ $('prompt').textContent=m?'Enter the signed movement from start B to C.':'Enter the signed coordinates of C measured from work zero.';
+ $('ref').textContent=m?'◎ Reference · B':'◎ Reference · Work zero';
+ $('guide').innerHTML='<g stroke="var(--cyan)" stroke-width="2" fill="none"><circle r="13" '+(m?'cx="220" cy="352"':'cx="540" cy="80"')+'/><path stroke-dasharray="5 5" d="'+(m?'M220 338V184.18H412':'M526 80H420V176M540 94V184.18H428')+'"/></g>'+(m?'<text x="300" y="173" class="bright">ΔX</text><text x="187" y="267" class="bright">ΔY</text>':'<text x="475" y="102" class="bright">X</text><text x="551" y="145" class="bright">Y</text>');
+ $('swap').textContent=m?'← Practice G90':'Practice G91 →';
+ inputs.forEach((e,i)=>{e.value=s.draft[i];e.setAttribute('aria-invalid',!!s.invalid[i]);$(i?'yl':'xl').textContent=(m?'Δ':'')+(i?'Y':'X')});
+ tell(s.msg,s.type);paint();score();
+}
+inputs.forEach((e,i)=>e.oninput=()=>{const s=states[mode];s.draft[i]=e.value;s.point=null;s.invalid[i]=false;e.removeAttribute('aria-invalid');paint();tell('')});
+$('abs').onclick=()=>show(0);$('inc').onclick=()=>show(1);$('swap').onclick=()=>show(1-mode);
+const near=(a,b)=>Math.abs(a-b)<=.001+1e-12;
+const relation='Start B + movement = endpoint C\n(−1.0000, −0.8500) + (0.6250, 0.5244) ≈ (−0.3750, −0.3256)';
+$('practice').onsubmit=e=>{
+ e.preventDefault();
+ const s=states[mode],v=inputs.map(i=>i.value.trim().replace('−','-').replace(',','.'));
+ if(v.some(n=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)))return tell('Use numbers only, including a minus sign where needed.','bad');
+ const [a,b]=v.map(Number);s.tries++;
+ s.invalid=v.map((n,i)=>!near(+n,answers[mode][i]));
+ inputs.forEach((i,k)=>i.setAttribute('aria-invalid',s.invalid[k]));
+ if(!s.invalid.some(Boolean)){
+  s.point=null;paint();$('trace').click();s.solved ||= s.help?'Assisted':s.tries===1?'First try':'Retry';score();
+  return tell('Correct! '+(states[1-mode].solved?'Both modes solved.\n'+relation:'Try the other mode for the same move.'),'ok');
+ }
+ s.point=[540+320*(a-(mode?1:0)),80-320*(b-(mode?.85:0))];reset();
+ const [px,py]=s.point,off=px<12||px>648||py<12||py>408;
+ const mix=answers[1-mode];
+ const notes=[off?'Your point is outside the drawing. Follow the red arrow.':'The red marker shows your endpoint.'];
+ if(!s.invalid[0])notes.push('X is correct.');
+ else if(near(a,mix[0]))notes.push(mode?'X is the wall coordinate. Subtract B’s X.':'X is the run. Add it to B’s X.');
+ else notes.push(mode?'X moves right. Subtract B’s X from the wall X.':'X is left of zero. Use the negative wall offset.');
+ if(!s.invalid[1])notes.push('Y is correct.');
+ else if(near(b,mix[1]))notes.push(mode?'Y is the endpoint. Subtract B’s Y.':'Y is the rise. Add it to B’s Y.');
+ else notes.push(mode?'Y rises. Multiply the run by tan(40°).':'Y is below zero. Add the rise to −0.8500.');
+ tell(notes.join('\n'),'bad');
+};
+
+const lessons=[
+ ['Find the reference','Measure C from work zero. The wall is left of zero, so its X coordinate is negative.','M540 80H420V184.18'],
+ ['Find the run','Subtract the starting X from the wall X. The horizontal leg runs right, even though both positions are negative.','M220 352H420'],
+ ['Find the rise','Multiply the run by tan(40°). Add that rise to B’s starting Y to get the final coordinate.','M420 352V184.18']
+];
+let step=0;
+function closeGuide(){
+ $('coach').hidden=true;$('lesson').innerHTML='';$('hint').setAttribute('aria-expanded','false');
+}
+function teach(i){
+ step=clamp(i,0,2);states[mode].help=true;
+ const [title,description,path]=lessons[step];
+ $('coach').hidden=false;$('hint').setAttribute('aria-expanded','true');
+ $('phase').textContent=(step+1)+'/3 · '+title;
+ $('instruction').textContent=mode&&step===0?'Use B as your reference. Moving right and up makes both changes positive.':mode&&step===2?'Multiply the run by tan(40°). Enter the rise itself for ΔY.':description;
+ $('lesson').innerHTML='<path d="'+(mode&&step===0?'M220 352L420 184.18':path)+'"/>';
+ if(step===2&&document.activeElement===$('next'))$('prev').focus();if(!step&&document.activeElement===$('prev'))$('next').focus();$('prev').disabled=!step;$('next').disabled=step===2;
+ reset();
+}
+$('hint').onclick=()=>$('coach').hidden?teach(0):closeGuide();
+$('next').onclick=()=>teach(step+1);$('prev').onclick=()=>teach(step-1);
+$('solve').onclick=()=>{states.forEach(s=>s.help=true);$('solution').showModal()};
+$('return').onclick=()=>$('solution').close();
+inputs.forEach((field,i)=>$(i?'ysign':'xsign').onclick=()=>{
+ const v=field.value.trim();field.value=/^[-−]/.test(v)?v.slice(1):'-'+v.replace(/^\+/,'');field.oninput();field.focus();
+});
+let frame;
+$('trace').onclick=()=>{
+ cancelAnimationFrame(frame);reset();
+ const start=performance.now(), tip=$('tip'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ tip.setAttribute('visibility','visible');
+ function tick(now){
+  const t=reduced?1:clamp((now-start)/1750,0,1);
+  tip.setAttribute('transform','translate('+(220+200*t)+' '+(352-167.82*t)+')');
+  if(now-start<(reduced?950:2350))frame=requestAnimationFrame(tick);
+  else tip.setAttribute('visibility','hidden');
+ }
+ tick(start);
+};
+$('progress').onclick=()=>{$('report').style.whiteSpace='pre-line';$('report').textContent=states.map((s,i)=>'G9'+i+' · '+(s.solved||'Open')+' · Attempts '+s.tries+(s.help?' · Help used':'')).join('\n')+'\n\nSession resets on reload.';$('summary').showModal()};
+$('close').onclick=()=>$('summary').close();show(0);
+</script></html>

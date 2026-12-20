@@ -1,0 +1,1257 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNC Practice Lab</title><meta name="robots" content="noindex"><meta name="claude:search" content="An offline practice lab for CNC machining students: blueprint and coordinate math questions with drawings, step-by-step hints, animated tool moves and worked solutions. Students work through ten-question sets in practice or timed exam mode. Dark industrial dashboard style. Also called a CNC coordinate quiz or G90/G91 trainer."><style>:root{color-scheme:dark;--ink:#edf3f7;--mute:#a7bacb;--blue:#6cdbed;--gold:#ffb354;--ok:#80e3b6;--card:#131b23;--part:#243948;--line:#2a3946;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#0b1015;color:var(--ink);font:16px/1.5 'Segoe UI',sans-serif}
+header,.logo,.flex,.between,nav button,.axis{display:flex;align-items:center;gap:10px}
+header{height:70px;background:#10171e;border-bottom:1px solid var(--line);padding:0 3%}
+.logo{margin-right:auto;gap:6px;font-size:20px}.logo svg{margin-right:6px}
+#storage,.tag,small,.eyebrow{font:13px/1.5 var(--mono);color:var(--mute)}
+.tag,.eyebrow{letter-spacing:1.4px;text-transform:uppercase;color:var(--blue);font-weight:bold}
+#timer{color:var(--gold);font:16px var(--mono)}
+.shell{display:grid;grid-template-columns:215px minmax(0,1fr);max-width:1680px;margin:auto}
+nav{padding:38px 14px;border-right:1px solid var(--line);min-height:calc(100dvh - 70px)}
+nav button{color:var(--mute);width:100%;border:0;background:none;padding:13px 10px;margin-bottom:5px;text-align:left}
+nav svg{width:19px;height:19px;flex-shrink:0}
+nav button[aria-current=page],button[aria-pressed=true]{background:#33271c;color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+main{padding:32px clamp(16px,3vw,52px);max-width:1370px;width:100%;margin:auto;margin-top:0;outline:none}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(28px,3vw,42px);letter-spacing:-1.4px;line-height:1.2;margin:6px 0 24px}h2{letter-spacing:-.55px;font-size:23px;line-height:1.25}h3{font-size:17px}p{color:var(--mute);max-width:68ch}
+button,select,input{border:1px solid #394c5c;border-radius:6px;background:#101920;color:var(--ink);font:600 15px 'Segoe UI',sans-serif;padding:11px 14px;min-height:44px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--blue);background:#20333f}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary,.primary:hover{background:var(--gold);color:#15191c;border:0;padding-inline:21px}.primary:hover{filter:brightness(1.1)}
+.flex,.between{flex-wrap:wrap}.between{justify-content:space-between}.grid,.stats,.tiles{display:grid;gap:16px;margin-bottom:20px}.grid{grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);align-items:start}.stats{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr))}
+.card,dialog,.tile{padding:22px;background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:0}
+dialog{width:min(440px,94vw);color:var(--ink)}dialog::backdrop{background:#000a}
+.hero{background:linear-gradient(105deg,#192a35,#101a22);border-top:3px solid var(--gold);display:grid;grid-template-columns:1fr 44%;align-items:center;margin-bottom:18px;padding:clamp(18px,3vw,38px);gap:16px}
+.hero h2{font-size:clamp(26px,3vw,39px);margin-top:12px}.hero p{margin-bottom:22px}.hero svg{max-height:250px}
+.stat b{display:block;font:600 29px var(--mono);margin-top:8px}.tile{text-align:left;display:grid;gap:8px;align-content:start}.tile strong{font-size:18px}.tile small{font-family:inherit;font-size:15px;font-weight:400}.tile span{color:var(--gold)}
+.plot,.hero figure{background-color:#0c141c;background-image:linear-gradient(#23344066 1px,transparent 1px),linear-gradient(90deg,#23344066 1px,transparent 1px);background-size:24px 24px;margin:0;border-radius:7px;border:1px solid #314555;padding:10px}
+.dw{width:100%;display:block;max-height:58vh}.dw text{fill:var(--ink);font:12px var(--mono);paint-order:stroke;stroke:#0c141c;stroke-width:3px;stroke-linejoin:round}.dw .ln,.hole,.part,.tool,.arc,.dash,.ax,.dim,.cl,.bc,.tri{stroke:var(--ink);stroke-width:2;fill:none}
+.dw .ln{stroke:var(--gold)}.dw .ax,.dw .dim,.dw .arc,.dw .tool{stroke:var(--blue);stroke-width:1.3}.dw .bc,.dw .dash,.dw .cl{stroke:var(--mute);stroke-width:1;stroke-dasharray:5 4}.dw .part{fill:var(--part)}.dw .pt,.dw .unk{fill:var(--gold)}.dw .axl,.dw .ang{fill:var(--blue)}.dw .sol{fill:var(--ok)}.dw .tri,.dw .ansb{stroke:var(--ok);fill:#12342e99}.solved .unk{display:none}
+form p{color:var(--ink)}.axis{margin:13px 0}.axis label{flex:1;display:flex;align-items:center;color:var(--blue);gap:10px;font:17px var(--mono);min-width:0}.axis input{flex:1;min-width:0;width:100%;font:19px var(--mono);background:#0b1015}.axis button{font-size:18px}.axis input[aria-invalid=true]{border-color:#ff938a}
+.wide{width:100%;margin:14px 0}.notice:not(:empty){padding:12px 14px;background:#0c141c;border-left:3px solid var(--blue);margin:14px 0;overflow-wrap:anywhere}.notice.bad{border-color:#ff938a}.notice.good{border-color:var(--ok)}
+.track{display:flex;gap:4px;margin:16px 0;flex-wrap:wrap}.track button{flex:1;min-width:38px;padding:6px;font:15px var(--mono)}.track .pass{color:var(--ok)}.track .miss{color:#ff938a}
+.fields{display:grid;gap:14px}.fields label{display:grid;gap:7px;color:var(--mute)}.fields input,.fields select{width:100%}details{margin-bottom:12px}summary{cursor:pointer;font-weight:600}details p{margin-top:12px}
+#lab{display:block;border:0;width:100%;height:calc(100dvh - 115px)}.shell:has(+ #blueprint:not([hidden])){min-height:0;display:block}.shell:has(+ #blueprint:not([hidden])) main{display:none}
+body:has(#blueprint:not([hidden])) nav{display:flex;padding:2px 10px;overflow:auto;min-height:0}body:has(#blueprint:not([hidden])) nav button{white-space:nowrap;width:auto;flex-shrink:0;padding:8px;margin:0}
+body.large{font-size:19px}body.large .dw text{font-size:14px}body.large small{font-size:15px}
+@media(max-width:1100px){.shell{display:block}nav{display:flex;overflow:auto;min-height:0;padding:4px 10px;border-bottom:1px solid var(--line)}nav button{width:auto;white-space:nowrap;margin:0;flex-shrink:0}main{padding-top:22px}}
+@media(max-width:800px){.grid,.hero{grid-template-columns:1fr}.hero svg{max-height:160px}.hero figure{order:-1}.card{padding:16px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:21px}.stat small{font-size:12px}header{height:58px}.logo{font-size:16px}#storage{display:none}#timer{font-size:13px;padding:6px}.tiles{gap:10px}.track{display:grid;grid-template-columns:repeat(5,1fr)}}
+@media(max-width:390px){.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:space-between}.stat b{margin:0}.logo svg{width:25px}button{font-size:14px}}
+#wideView{width:min(98vw,1150px);max-height:96dvh}#wideView .dw{max-height:none}.card h3{margin-top:12px}#help:not(:empty){padding:12px 0;color:var(--blue)}.card{overflow-wrap:anywhere}
+.dw .hollow{fill:var(--card);stroke:var(--mute);stroke-width:1.5}.track .submitted{border-color:#7195ab}.track button[aria-pressed=true]{outline:2px solid var(--gold)}
+
+/* Keep the diagram available while reading the worked steps. */
+.drawing-card{padding:16px}
+.drawing-card .between{margin-bottom:12px}
+.drawing-card .between h3{margin:0}
+.drawing-card .plot{padding:4px;overflow:auto}
+.drawing-card .dw{max-height:none}
+.dw .leader{stroke:var(--mute);stroke-width:1;fill:none}
+.dw .arr{stroke-width:2.4}
+.dw .ang,.dw .axl{fill:var(--blue)}
+.track .revealed{color:var(--gold)}
+#motionReadout:not(:empty){display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:10px;padding:8px 12px;background:#0c141c;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:6px;color:var(--mute);font:14px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+#motionReadout b{display:inline-block;min-width:7ch;text-align:right;font-size:23px;font-weight:600;color:var(--ink)}
+#motionReadout i{font-style:normal;margin-left:auto;color:var(--blue)}
+#motionReadout.done{border-left-color:var(--ok)}#motionReadout.done i{color:var(--ok)}
+#help:has(.worked){padding:0;color:var(--ink)}
+.worked{color:var(--ink);font-size:1em}
+.worked .result{display:grid;gap:6px;background:#102928;border:1px solid #29534c;padding:14px 16px;border-radius:7px}
+.result small{letter-spacing:1.5px;color:var(--ok);font-size:12px}
+.result strong{font:600 clamp(18px,1.5vw,24px)/1.35 var(--mono);color:#dcfff3;overflow-wrap:anywhere}
+.card .worked h3{margin:22px 0 14px;font-size:19px}
+.worked ol,.hints{padding:0;margin:0;list-style:none;counter-reset:step}
+.worked li,.hints li{counter-increment:step;position:relative;padding:0 0 19px 40px}
+.worked li:last-child,.hints li:last-child{padding-bottom:0}
+.worked li:before,.hints li:before{content:counter(step);position:absolute;left:0;top:0;background:#17333f;border:1px solid #325464;color:var(--blue);font:600 14px/26px var(--mono);text-align:center;width:26px;border-radius:50%}
+.worked li:not(:last-child):after,.hints li:not(:last-child):after{content:"";position:absolute;left:13px;top:33px;bottom:5px;width:1px;background:#34505d}
+.worked li p{color:#bdcbd6;margin:6px 0 0;font-size:.95em}
+.hints li p{color:#bdcbd6;margin:0;padding-top:2px}.hints li:last-child p{color:var(--ink)}button:disabled{opacity:.6;cursor:default}
+.math{background:#0b1219;color:#ffcb8b;font:16px/1.6 var(--mono);padding:9px 12px;margin-top:8px;border-radius:5px;overflow-wrap:anywhere}
+.review-work{margin:10px 0 18px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.review-work summary{color:var(--blue)}
+.review-work .dw,.review-work .worked{max-width:650px;margin:14px auto}
+@media(min-width:801px){.drawing-card{position:sticky;top:12px}.drawing-card .dw{max-height:max(340px,calc(100dvh - 190px))}}
+@media(max-width:800px){
+ .drawing-card{padding:10px 4px}.drawing-card .between{padding:0 6px;gap:5px}
+ .drawing-card button{padding:9px 10px}.drawing-card .plot{padding:0}
+ .drawing-card .dw{min-width:310px}
+ .drawing-card .between h3{font-size:15px}
+ #motionReadout:not(:empty){margin-inline:4px;gap:2px 14px;font-size:13px}#motionReadout b{font-size:20px}
+ .worked li,.hints li{padding-left:34px}.math{font-size:15px}
+ .review-work .dw{max-height:none}
+}
+@media(prefers-reduced-motion:reduce){.replay{display:none}}
+</style>
+<header><div class="logo"><svg width="35" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="#ffb354" stroke-width="4" d="M34 12 20 4 6 12v16l14 8 14-8M6 12l14 8 14-8M20 20v16"/></svg><b>CNC</b> Practice Lab</div><span id="storage"></span><button id="timer" hidden></button></header>
+<div class="shell"><nav aria-label="Workspace"></nav><main id="page" tabindex="-1"></main></div>
+<div id="blueprint" hidden><iframe id="lab" title="G90 and G91 drawing lab" src="lab.html"></iframe></div>
+<dialog id="confirm"><h2 id="ask"></h2><p id="why"></p><div class="flex"><button id="cancel">Cancel</button><button class="primary" id="yes">Continue</button></div></dialog>
+<dialog id="wideView" aria-label="Expanded drawing"><div class="between"><button id="zoomButton">Toggle zoom</button><button id="exitView">Close</button></div><div style="overflow:auto;max-height:72dvh"><div id="zoomView"></div></div></dialog><noscript>Enable JavaScript to use this local practice lab.</noscript>
+<script>'use strict';
+// Degree trig and number formatting, copied verbatim from the 2026-12-19 export.
+const DG=Math.PI/180;
+const tn=d=>Math.tan(d*DG),sn=d=>Math.sin(d*DG),cs=d=>Math.cos(d*DG);
+const f3=n=>{const v=Math.round(n*10000)/10000;return (v===0?0:v).toFixed(4)};
+const f4=n=>n.toFixed(5);
+const pt=(x,y)=>`(${f3(x)}, ${f3(y)})`;
+const pm=v=>(v<0?'− ':'+ ')+f3(Math.abs(v));
+
+// Seeded random source and quadrant shift, copied from the 2026-12-19 export.
+// rnd, SX and SY are shared state read by every generator through live bindings.
+// Only src/engine/set-builder.mjs should call the setters. The order of rnd()
+// calls defines what each set number means, so do not add, drop or reorder them.
+const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let rnd=Math.random;
+const R=(a,b,st)=>{const n=Math.round((b-a)/st);return +(a+st*Math.floor(rnd()*(n+1))).toFixed(4)};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+let SX=0,SY=0;
+const setRnd=f=>{rnd=f};
+const setShift=(x,y)=>{SX=x;SY=y};
+
+// SVG string helpers, copied verbatim from the 2026-12-19 export. No DOM access.
+
+
+const W=400,H=280;
+
+function fit(b){
+  const fx=b[2]<=.01,fy=b[3]<=.01,x0=Math.min(0,b[0]),y0=Math.min(0,b[1]),x1=Math.max(0,b[2]),y1=Math.max(0,b[3]),L=fx?24:66,Rm=fx?66:24,Tp=fy?46:24,Bt=fy?24:46;
+  const s=Math.min((W-L-Rm)/(x1-x0),(H-Tp-Bt)/(y1-y0),230);
+  return{s,ox:L-s*x0,oy:Tp+s*y1,fx,fy};
+}
+function mk(t){
+  const X=x=>+(t.ox+t.s*x).toFixed(1),Y=y=>+(t.oy-t.s*y).toFixed(1);
+  const tx=(x,y,s,k='lbl',a='start')=>`<text class="${k}${/\?/.test(s)?' unk':''}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+  return{
+    L:(a,b,c,d,k='ln')=>`<line class="${k}" x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}"/>`,
+    P:(x,y,l,dx=8,dy=-8,a='start')=>`<circle class="pt" cx="${X(x)}" cy="${Y(y)}" r="5"/>`+(l?tx(X(x)+dx,Y(y)+dy,l,'pl',a):''),
+    T:(x,y,s,dx=0,dy=0,k='lbl',a='start')=>tx(X(x)+dx,Y(y)+dy,s,k,a),
+    C:(x,y,r,k)=>`<circle class="${k}" cx="${X(x)}" cy="${Y(y)}" r="${r}"/>`,
+    Ci:(x,y,r,k)=>`<circle class="${k}" cx="${X(x)}" cy="${Y(y)}" r="${(r*t.s).toFixed(1)}"/>`,
+    G:(pts,k)=>`<polygon class="${k}" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`,
+    A:(x,y,r,a1,a2,l,lr,la)=>{const cx=X(x),cy=Y(y),p=a=>[(cx+r*Math.cos(a*DG)).toFixed(1),(cy-r*Math.sin(a*DG)).toFixed(1)],[x1,y1]=p(a1),[x2,y2]=p(a2),m=la??(a1+a2)/2;
+      return `<path class="arc" d="M${x1} ${y1}A${r} ${r} 0 ${a2-a1>180?1:0} 0 ${x2} ${y2}"/>`+(l?tx((cx+lr*Math.cos(m*DG)).toFixed(1),(cy-lr*Math.sin(m*DG)+5).toFixed(1),l,'ang','middle'):'')},
+    DH:(x1,x2,y,l,o=0)=>{const a=X(x1),b=X(x2),yy=Y(y)+o;return `<path class="dim" d="M${a} ${yy}H${b}M${a} ${yy-5}v10M${b} ${yy-5}v10"/>`+(l?tx((a+b)/2,yy-6,l,'lbl','middle'):'')},
+    DV:(y1,y2,x,l,o=0)=>{const a=Y(y1),b=Y(y2),xx=X(x)+o;return `<path class="dim" d="M${xx} ${a}V${b}M${xx-5} ${a}h10M${xx-5} ${b}h10"/>`+(l?tx(xx+7,(a+b)/2+5,l,'lbl'):'')},
+    Arc:(x,y,r,a1,a2,k='ln')=>{const R=r*t.s,cx=X(x),cy=Y(y),p=a=>(cx+R*Math.cos(a*DG)).toFixed(1)+' '+(cy-R*Math.sin(a*DG)).toFixed(1);return `<path class="${k}" d="M${p(a1)}A${R.toFixed(1)} ${R.toFixed(1)} 0 0 0 ${p(a2)}"/>`},
+    Tri:(x0,y0,x1,y1,lx,ly)=>{const r=x1>x0,u=y1>y0;return `<polygon class="tri" points="${X(x0)},${Y(y0)} ${X(x1)},${Y(y0)} ${X(x1)},${Y(y1)}"/>`+(lx?tx(X(x1)+(r?-4:4),Y(y0)+(u?17:-7),lx,'sol',r?'end':'start'):'')+(ly?tx(X(x1)+(r?8:-8),(Y(y0)+Y(y1))/2+5,ly,'sol',r?'start':'end'):'')},
+    axes:()=>`<line class="ax" x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}"/><line class="ax" x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}"/>`+tx(W-8,Y(0)+(t.fy?20:-8),'X','axl','end')+tx(X(0)+8,16,'Y','axl')+`<circle cx="${X(0)}" cy="${Y(0)}" r="5" style="fill:var(--blue)"/>`,
+    dx:(x,l)=>{const d=t.fy?-1:1;return `<line class="dim" x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(0)+16*d}"/>`+tx(X(x),Y(0)+(t.fy?-22:32),l,'lbl','middle')},
+    dy:(y,l)=>{const d=t.fx?1:-1;return `<line class="dim" x1="${X(0)+16*d}" y1="${Y(y)}" x2="${X(0)}" y2="${Y(y)}"/>`+tx(X(0)+20*d,Y(y)+5,l,'lbl',t.fx?'start':'end')}
+  }
+}
+const svg=(q,label,done)=>{const f=mk(fit(q.b)),w=q.c.length*8.2+18;return `<svg class="dw${done?' solved':''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${q.g(f).join('')}${done?q.sol(f).join('')+`<rect class="ansb" x="${W-8-w}" y="6" width="${w}" height="26" rx="6"/><text class="sol" x="${W-8-w/2}" y="24" text-anchor="middle">${q.c}</text>`:''}</svg>`};
+
+// Tool move for a solved drawing: timing, position and readout text. No DOM access.
+// Ported from toolpath() in the 2026-12-19 export, with the same speed curve,
+// duration and block text. The page draws what at() returns.
+
+// 0.15 of the time speeding up, 0.15 slowing down, constant feed between.
+const RAMP=.15,FEED=1/(1-RAMP);
+const toolpathEase=t=>t<=0?0:t>=1?1:t<RAMP?FEED*t*t/(2*RAMP):t>1-RAMP?1-FEED*(1-t)*(1-t)/(2*RAMP):FEED*(t-RAMP/2);
+
+const coord=v=>{const s=v.toFixed(4);return s==='-0.0000'?'0.0000':s.replace('-','−')};
+
+// points: q.path, in inches. toPixel: [x,y] to drawing units.
+// Returns null when there is no move to play, otherwise {duration, start, at}.
+// at(t) for t from 0 to 1 gives the tool position in inches (point) and drawing
+// units (pixel), the trail cut so far, and the readout: x, y and the current block.
+function planToolpath(points,toPixel){
+  if(!Array.isArray(points)||points.length<2)return null;
+  const px=points.map(toPixel),n=points.length,cum=[0];
+  for(let i=1;i<n;i++)cum.push(cum[i-1]+Math.hypot(px[i][0]-px[i-1][0],px[i][1]-px[i-1][1]));
+  const total=cum[n-1];
+  if(!Number.isFinite(total)||total<=0)return null;
+  // More than 6 points is a sampled arc. It is one block, so name its end point.
+  const oneBlock=n>6,mix=(a,b,f)=>a.map((v,j)=>v+(b[j]-v)*f);
+  const at=t=>{
+    const done=t>=1,d=total*toolpathEase(t);
+    let k=1;while(k<n-1&&cum[k]<d)k++;
+    if(done)k=n-1;
+    const seg=cum[k]-cum[k-1],f=done||!seg?1:Math.min(1,(d-cum[k-1])/seg);
+    const point=done?[...points[k]]:mix(points[k-1],points[k],f),pixel=done?[...px[k]]:mix(px[k-1],px[k],f);
+    const to=points[oneBlock?n-1:k];
+    return{point,pixel,trail:[...px.slice(0,k),pixel],x:coord(point[0]),y:coord(point[1]),block:`${points.g||'G01'} X${coord(to[0])} Y${coord(to[1])}`,done};
+  };
+  return{duration:Math.max(1400,Math.min(2600,1400+total*2.4)),start:px[0],at};
+}
+
+// Topic 'angle': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gSide(v){
+  v=v??Math.floor(rnd()*5);
+  const th=pick([25,30,35,40,50,55,60]),x0=.5,y0=.5;
+  let adj,opp,hyp,known,want,fn,ans,mist,form,hint2;
+  if(v===0){adj=R(1.25,2.5,.25);opp=adj*tn(th);hyp=adj/cs(th);known='adj';want='opp';fn='tan';ans=opp;
+    form=`opposite = adjacent × tan θ`;mist=[[adj*sn(th),'That matches what sine gives. You know the adjacent side and want the opposite side, so the function is tangent.'],[adj*cs(th),'That matches what cosine gives. You know the adjacent side and want the opposite side, so the function is tangent.'],[adj/tn(th),'It looks like you divided by tan θ. Rearranged, the opposite side is the adjacent side times tan θ.'],[adj*tn(90-th),`That uses tan ${90-th}°, the other angle. Use the ${th}° angle marked on the drawing.`]]}
+  else if(v===1){opp=R(.75,1.75,.25);adj=opp/tn(th);hyp=opp/sn(th);known='opp';want='adj';fn='tan';ans=adj;
+    form=`adjacent = opposite ÷ tan θ`;mist=[[opp*tn(th),'It looks like you multiplied by tan θ. When you know the opposite side and want the adjacent side, divide by tan θ.'],[opp/sn(th),'That is the hypotenuse. You want the side next to the angle, which comes from tangent.'],[opp*tn(90-th),'That multiplies by the tangent of the other angle. It happens to work, but on a test use the angle that is given: adjacent = opposite ÷ tan θ.']];if(Math.abs(opp*tn(90-th)-adj)<1e-6)mist.pop()}
+  else if(v===2){hyp=R(1.5,3,.25);opp=hyp*sn(th);adj=hyp*cs(th);known='hyp';want='opp';fn='sin';ans=opp;
+    form=`opposite = hypotenuse × sin θ`;mist=[[hyp*cs(th),'That matches what cosine gives. Cosine finds the side next to the angle; you want the side across from it, so use sine.'],[hyp*tn(th),'That matches what tangent gives. Tangent needs the adjacent side; here you know the hypotenuse, so use sine.'],[hyp/sn(th),'It looks like you divided by sin θ. Rearranged, the opposite side is the hypotenuse times sin θ.']]}
+  else if(v===3){hyp=R(1.5,3,.25);opp=hyp*sn(th);adj=hyp*cs(th);known='hyp';want='adj';fn='cos';ans=adj;
+    form=`adjacent = hypotenuse × cos θ`;mist=[[hyp*sn(th),'That matches what sine gives. Sine finds the side across from the angle; you want the side next to it, so use cosine.'],[hyp/cs(th),'It looks like you divided by cos θ. Rearranged, the adjacent side is the hypotenuse times cos θ.'],[hyp*tn(th),'That matches what tangent gives. Here you know the hypotenuse, so use cosine.']]}
+  else{opp=R(.75,1.75,.25);hyp=opp/sn(th);adj=opp/tn(th);known='opp';want='hyp';fn='sin';ans=hyp;
+    form=`hypotenuse = opposite ÷ sin θ`;mist=[[opp*sn(th),'It looks like you multiplied by sin θ. When the hypotenuse is the unknown, divide: hypotenuse = opposite ÷ sin θ.'],[opp/cs(th),'That divides by cosine. The side you know is across from the angle, so the function is sine.'],[opp/tn(th),'That is the adjacent side. You want the hypotenuse, the long slanted side.']]}
+  const nm={adj:'adjacent',opp:'opposite',hyp:'hypotenuse'},val={adj,opp,hyp},kv=val[known];
+  const full={tan:'tan θ = opposite ÷ adjacent',sin:'sin θ = opposite ÷ hypotenuse',cos:'cos θ = adjacent ÷ hypotenuse'}[fn];
+  const fv={tan:tn(th),sin:sn(th),cos:cs(th)}[fn];
+  const lbl=s=>s===want?'?':s===known?f3(kv):'';
+  const A=[x0,y0],B=[x0+adj,y0],C=[x0+adj,y0+opp];
+  return{t:'Find a side of a right triangle',a:[{l:'Length',v:ans}],path:want==='opp'?[B,C]:want==='adj'?[A,B]:[A,C],
+    m:mist.map(([x,s])=>[[x],s]),
+    sol:f=>[f.G([A,B,C],'tri'),want==='opp'?f.T(C[0],(B[1]+C[1])/2,f3(ans),8,5,'sol'):want==='adj'?f.T((A[0]+B[0])/2,y0,f3(ans),0,20,'sol','middle'):f.T((A[0]+C[0])/2,(A[1]+C[1])/2,f3(ans),-8,-8,'sol','end')],
+    p:`In the right triangle shown, the angle is ${th}° and the ${nm[known]} side is ${f3(kv)}. How long is the ${nm[want]} side?`,
+    c:f3(ans),
+    h:[`Name the sides from the ${th}° angle: the hypotenuse is the long slanted side, the opposite side is across from the angle, and the adjacent side touches the angle.`,
+      `You know the ${nm[known]} and want the ${nm[want]}. The function that uses those two sides is ${fn==='tan'?'tangent (TOA)':fn==='sin'?'sine (SOH)':'cosine (CAH)'}: ${full}.`,
+      `Rearrange it for the side you want: ${form}.`,
+      `${fn} ${th}° ≈ ${f4(fv)}. Put in ${f3(kv)} and work it out.`],
+    e:`${full}, so ${form} = ${f3(kv)} ${/÷ \w+ θ$/.test(form)?'÷':'×'} ${f4(fv)} = ${f3(ans)}.`,
+    b:[0,0,x0+adj+.6,y0+opp+.35],
+    g:f=>[f.axes(),f.G([A,B,C],'ln'),f.L(B[0]-.12,y0,B[0]-.12,y0+.12,'dim'),f.L(B[0]-.12,y0+.12,B[0],y0+.12,'dim'),f.A(x0,y0,34,0,th,th+'°',54,th/2),
+      f.T((A[0]+B[0])/2,y0,lbl('adj')||'adjacent',0,20,lbl('adj')==='?'?'q':'lbl','middle'),
+      f.T(C[0],(B[1]+C[1])/2,lbl('opp')||'opposite',8,5,lbl('opp')==='?'?'q':'lbl'),
+      f.T((A[0]+C[0])/2,(A[1]+C[1])/2,lbl('hyp')||'hypotenuse',-8,-8,lbl('hyp')==='?'?'q':'lbl','end')]};
+}
+function gAngle(){
+  const sx=SX+R(.25,1,.25),sy=SY+R(.25,.75,.25),th=pick([20,25,30,35,40,45,50,55,60]),run=R(1,2,.25),rise=+(run*tn(th)).toFixed(4),ex=sx+run,ey=sy+rise;
+  return{t:'Find the angle',a:[{l:'Angle',v:th,u:'°',tol:.5}],path:[[sx,sy],[ex,ey]],m:[[[90-th],'That is the angle measured from vertical, which is what run ÷ rise gives. For the angle from horizontal, divide rise by run.'],[[th*DG],'That looks like an answer in radians. Switch the calculator to degree mode.'],[[rise/run],'That is rise ÷ run. One more step: take the inverse tangent of it.']],sol:f=>[f.G([[sx,sy],[ex,sy],[ex,ey]],'tri'),f.A(sx,sy,42,0,th,th+'°',62,Math.min(th/2,20))],
+    p:`A line goes from ${pt(sx,sy)} to ${pt(ex,ey)}. What angle does it make with horizontal?`,
+    c:th+'°',w:[90-th,th+5,th-5,th+10,th+15].filter(v=>v!==th&&v>0&&v<90).map(v=>v+'°'),
+    h:[`You know both legs of the triangle and need the angle, so you'll work the trig backwards.`,
+       `Run = ${f3(ex)} − ${f3(sx)}. Rise = ${f3(ey)} − ${f3(sy)}.`,
+       `tan θ = rise ÷ run, so θ = tan⁻¹(rise ÷ run). That's inverse tangent (2nd or Shift, then tan).`,
+       `rise ÷ run ≈ ${f4(rise/run)}. Make sure your calculator is in degrees, then take tan⁻¹.`],
+    e:`Run = ${f3(run)}, rise = ${f3(rise)}. θ = tan⁻¹(${f3(rise)} ÷ ${f3(run)}) = tan⁻¹(${f4(rise/run)}) ≈ ${th}°.`,
+    b:[SX,SY,ex+.9,ey+.3],
+    g:f=>[f.axes(),f.L(sx,sy,ex,sy,'dash'),f.L(ex,sy,ex,ey,'dash'),f.L(sx,sy,ex,ey),f.A(sx,sy,42,0,th,'?°',62,Math.min(th/2,20)),
+      f.T(ex,sy,'run '+f3(run),-8,-8,'lbl','end'),f.T(ex,sy+rise/2,'rise '+f3(rise),8,5),f.P(sx,sy,''),f.P(ex,ey,'end',-10,-8,'end'),f.dx(sx,f3(sx)),f.dy(sy,f3(sy))]};
+}
+function gTaper(){
+  const L=R(1.5,3,.25),th=pick([5,8,10,12,15,20]),d=pick([.5,.75,1]),D=+(d+2*L*tn(th)).toFixed(4),x0=.5,hd=(D-d)/2,c=th+'°';
+  return{t:'Taper angle',a:[{l:'Angle',v:th,u:'°',tol:.5}],path:[[x0,D/2],[x0+L,d/2]],
+    m:[[[Math.atan((D-d)/L)/DG],'It looks like you used the full difference in diameter. The taper on one side only drops half of that.'],[[2*th],'That is the included angle, both sides together. The question asks for the angle per side.'],[[90-th],'That is the angle measured from the face, which is what length ÷ drop gives. Divide the drop by the length instead.'],[[th*DG],'That looks like an answer in radians. Switch the calculator to degree mode.'],[[hd/L],'That is drop ÷ length. One more step: take the inverse tangent of it.']],
+    sol:f=>[f.G([[x0,D/2],[x0+L,D/2],[x0+L,d/2]],'tri'),f.A(x0,D/2,50,-th,0,th+'°',72),f.T(x0+L,(D+d)/4,f3(hd),8,5,'sol')],
+    p:`A shaft tapers from Ø${f3(D)} down to Ø${f3(d)} over a length of ${f3(L)}. What is the taper angle per side, measured from the centerline?`,
+    c,h:[`Only half the part matters. Look at the top edge: it drops from the large radius to the small radius while it travels the taper length.`,
+      `Drop per side = (large dia − small dia) ÷ 2 = (${f3(D)} − ${f3(d)}) ÷ 2. That is the side opposite the angle; the length ${f3(L)} is the adjacent side.`,
+      `tan θ = drop ÷ length, so θ = tan⁻¹(drop ÷ length).`,
+      `drop ÷ length ≈ ${f4(hd/L)}. Calculator in degrees, then take tan⁻¹.`],
+    e:`Drop per side = (${f3(D)} − ${f3(d)}) ÷ 2 = ${f3(hd)}. θ = tan⁻¹(${f3(hd)} ÷ ${f3(L)}) = tan⁻¹(${f4(hd/L)}) ≈ ${th}°.`,
+    b:[0,-D/2-.3,x0+L+.9,D/2+.4],
+    g:f=>[f.G([[0,D/2],[x0,D/2],[x0+L,d/2],[x0+L+.5,d/2],[x0+L+.5,-d/2],[x0+L,-d/2],[x0,-D/2],[0,-D/2]],'part'),f.axes(),f.L(x0,D/2,x0+L,D/2,'dash'),f.L(x0+L,D/2,x0+L,d/2,'dash'),
+      f.A(x0,D/2,50,-th,0,'?°',72),f.T(0,D/2,'Ø'+f3(D),8,-8,'lbl'),f.T(x0+L+.5,d/2,'Ø'+f3(d),6,5,'lbl'),f.T(x0+L/2,D/2,'length '+f3(L),0,-8,'lbl','middle'),f.T(x0+L+.5,0,'centerline',0,16,'lbl','end')]};
+}
+
+// Topic 'bolt': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gBolt0(){
+  const dia=pick([2,2.5,3,3.5,4,5]),r=dia/2,a=pick([15,20,30,40,50,60,70,75]),x=r*cs(a),y=r*sn(a),c=pt(x,y);
+  return{t:'Bolt circle at 0,0',a:[{l:'X',v:x},{l:'Y',v:y}],path:[[0,0],[x,y]],
+    m:[[[2*x,2*y],'It looks like you used the diameter. The trig works off the radius, which is half of it.'],[[y,x],'It looks like cos and sin got swapped. X uses cosine, Y uses sine.'],[[x/r,y/r],'Those are just the cos and sin values. They still need to be multiplied by the radius.']],
+    sol:f=>[f.Tri(0,0,x,y,f3(x),f3(y))],
+    p:`A bolt circle ${f3(dia)} in diameter is centered at X0 Y0. What are the coordinates of the hole at ${a}°?`,
+    c,h:[`Draw a line from the center to the hole: that line is the radius, and it is the hypotenuse of a right triangle.`,
+      `Radius = diameter ÷ 2 = ${f3(dia)} ÷ 2. X is the side next to the angle (cosine); Y is the side across from it (sine).`,
+      `X = r × cos ${a}°, Y = r × sin ${a}°.`,
+      `cos ${a}° ≈ ${f4(cs(a))}, sin ${a}° ≈ ${f4(sn(a))}. The center is 0,0, so nothing to add afterward.`],
+    e:`r = ${f3(r)}. X = ${f3(r)} × cos ${a}° = ${f3(x)}. Y = ${f3(r)} × sin ${a}° = ${f3(y)}.`,
+    b:[-r-.4,-r-.4,r+.5,r+.5],
+    g:f=>[f.axes(),f.Ci(0,0,r,'bc'),f.L(0,0,x,y,'dim'),f.A(0,0,26,0,a,a+'°',44),f.P(x,y,'?',10,-6),f.T(0,-r,'Ø'+f3(dia)+' B.C.',-12,26,'lbl','end')]};
+}
+function gBoltO(){
+  const n=pick([6,8,12]),step=360/n,k=pick([...Array(n).keys()].filter(i=>i&&(i*step)%90)),a=k*step,dia=pick([3,3.5,4,4.5,5,6]),r=dia/2,x=r*cs(a),y=r*sn(a),c=pt(x,y);
+  return{t:'Bolt circle at 0,0',a:[{l:'X',v:x,n:1},{l:'Y',v:y,n:1}],path:[[0,0],[x,y]],m:[[[2*x,2*y],'It looks like you used the diameter. The trig works off the radius, which is half of it.'],[[x/r,y/r],'Those are just the cos and sin values. They still need to be multiplied by the radius.'],[[r*cs(a+step),r*sn(a+step)],'That is the next hole over. Hole 1 sits at 0°, so each hole is one space fewer around than its number.'],[[r*cs(a-step),r*sn(a-step)],'That is the hole before this one. Count the spaces from hole 1 again.']],sol:f=>[f.Tri(0,0,x,y,f3(x),f3(y)),f.A(0,0,26,0,a,a+'°',44)],
+    p:`A ${n}-hole bolt circle is ${f3(dia)} in diameter and centered at X0 Y0. Hole 1 is at 0° (on the +X axis) and the holes are evenly spaced counterclockwise. What are the coordinates of hole ${k+1}?`,
+    c,w:[pt(y,x),pt(2*x,2*y),pt(Math.abs(x),Math.abs(y)),pt(x/r,y/r),pt(-x,-y),pt(x,-y)],
+    h:[`First find the hole's angle. Evenly spaced holes are 360° ÷ (number of holes) apart, counting counterclockwise from hole 1.`,
+       `Spacing = 360° ÷ ${n} = ${step}°. Hole ${k+1} is ${k} spaces past hole 1, so it sits at ${k} × ${step}° = ${a}°. Radius = diameter ÷ 2 = ${f3(r)}.`,
+       `X = r × cos θ, Y = r × sin θ. Let the calculator handle the signs: past 90° cosine turns negative, past 180° sine turns negative.`,
+       `cos ${a}° ≈ ${f4(cs(a))} and sin ${a}° ≈ ${f4(sn(a))}. Multiply each by ${f3(r)}. The center is 0,0, so nothing to add.`],
+    e:`Spacing = 360° ÷ ${n} = ${step}°, so hole ${k+1} is at ${a}°. r = ${f3(r)}. X = ${f3(r)} × cos ${a}° = ${f3(x)}. Y = ${f3(r)} × sin ${a}° = ${f3(y)}.`,
+    b:[-r-.5,-r-.5,r+.5,r+.5],
+    g:f=>[f.axes(),f.Ci(0,0,r,'bc'),f.L(0,0,x,y,'dim'),...[...Array(n).keys()].map(i=>i===k?'':f.C(r*cs(i*step),r*sn(i*step),6,'hole')),
+      f.A(0,0,26,0,a,'?°',44),f.P(x,y,'hole '+(k+1)+' = ?',x>=0?10:-10,y>=0?-8:20,x>=0?'start':'end'),f.T(r,0,'1',10,-10),f.T(0,-r,'Ø'+f3(dia)+' B.C.',-12,26,'lbl','end')]};
+}
+function gBoltC(){
+  const cx=SX+R(2,3,.25),cy=SY+R(1.75,2.5,.25),dia=pick([2,2.5,3]),r=dia/2,a=pick([30,45,60,120,135,150,210,225,240,300,315,330]),ox=r*cs(a),oy=r*sn(a),c=pt(cx+ox,cy+oy);
+  return{t:'Bolt circle off center',a:[{l:'X',v:cx+ox},{l:'Y',v:cy+oy}],path:[[cx,cy],[cx+ox,cy+oy]],m:[[[ox,oy],'Those are the offsets from the center of the bolt circle. The center is not at 0,0, so its coordinates still have to be added.'],[[cx+2*ox,cy+2*oy],'It looks like you used the diameter. The trig works off the radius, which is half of it.'],[[cx+oy,cy+ox],'It looks like cos and sin got swapped. X uses cosine, Y uses sine.'],[[cx-ox,cy-oy],'That point is on the opposite side of the circle. Check the signs of your offsets.'],[[cx+Math.abs(ox),cy+Math.abs(oy)],'It looks like a negative sign got dropped. Past 90° cosine is negative, and past 180° sine is negative.']],sol:f=>[f.Tri(cx,cy,cx+ox,cy+oy,f3(ox),f3(oy))],
+    p:`A ${f3(dia)} diameter bolt circle is centered at ${pt(cx,cy)}. What are the coordinates of the hole at ${a}°?`,
+    c,w:[pt(ox,oy),pt(cx+2*ox,cy+2*oy),pt(cx+oy,cy+ox),pt(cx+Math.abs(ox),cy+Math.abs(oy)),pt(cx-ox,cy-oy)],
+    h:[`It works like a bolt circle at 0,0, but this one's center is at ${pt(cx,cy)}. Find the offset from the center first, then move it over.`,
+       `Radius = ${f3(dia)} ÷ 2 = ${f3(r)}. X offset = r × cos ${a}°, Y offset = r × sin ${a}°.`,
+       `cos ${a}° ≈ ${f4(cs(a))}, sin ${a}° ≈ ${f4(sn(a))}. Keep the signs: a negative offset means left of or below the center.`,
+       `Add the offsets to the center: X = ${f3(cx)} + X offset, Y = ${f3(cy)} + Y offset.`],
+    e:`r = ${f3(r)}. X offset = ${f3(r)} × cos ${a}° = ${f3(ox)}. Y offset = ${f3(r)} × sin ${a}° = ${f3(oy)}. Hole = (${f3(cx)} ${pm(ox)}, ${f3(cy)} ${pm(oy)}) = ${c}.`,
+    b:[SX,SY,cx+r+.4,cy+r+.4],
+    g:f=>[f.axes(),f.L(cx-r-.3,cy,cx+r+.3,cy,'cl'),f.L(cx,cy-r-.3,cx,cy+r+.3,'cl'),f.Ci(cx,cy,r,'bc'),...[90,180,270].map(d=>f.C(cx+r*cs(a+d),cy+r*sn(a+d),6,'hole')),
+      f.L(cx,cy,cx+ox,cy+oy,'dim'),f.A(cx,cy,26,0,a,a+'°',44),f.P(cx+ox,cy+oy,'?',ox>=0?10:-10,oy>=0?-8:20,ox>=0?'start':'end'),f.dx(cx,f3(cx)),f.dy(cy,f3(cy))]};
+}
+function gBoltS(){
+  const n=pick([4,5,6,8]),step=360/n,a0=pick([10,15,20,30]),k=1+Math.floor(rnd()*(n-1)),a=a0+k*step,cx=SX+R(2,3,.25),cy=SY+R(1.75,2.5,.25),dia=pick([2,2.5,3]),r=dia/2,ox=r*cs(a),oy=r*sn(a),c=pt(cx+ox,cy+oy);
+  return{t:'Bolt circle with a start angle',a:[{l:'X',v:cx+ox},{l:'Y',v:cy+oy}],path:[[cx,cy],[cx+ox,cy+oy]],
+    m:[[[cx+r*cs(k*step),cy+r*sn(k*step)],`It looks like the start angle got left out. Hole 1 is at ${a0}°, not 0°, so every hole is shifted by that much.`],[[ox,oy],'Those are the offsets from the center of the bolt circle. The center is not at 0,0, so its coordinates still have to be added.'],[[cx+2*ox,cy+2*oy],'It looks like you used the diameter. The trig works off the radius, which is half of it.'],[[cx+oy,cy+ox],'It looks like cos and sin got swapped. X uses cosine, Y uses sine.'],[[cx+r*cs(a+step),cy+r*sn(a+step)],'That is the next hole over. Hole 1 is zero spaces from the start angle, so each hole is one space fewer than its number.']],
+    sol:f=>[f.Tri(cx,cy,cx+ox,cy+oy,f3(ox),f3(oy)),f.A(cx,cy,26,0,a,a+'°',44)],
+    p:`A ${n}-hole bolt circle, ${f3(dia)} in diameter, is centered at ${pt(cx,cy)}. Hole 1 is at ${a0}° and the holes are evenly spaced counterclockwise. What are the coordinates of hole ${k+1}?`,
+    c,h:[`Find the hole's angle first. The holes are 360° ÷ ${n} apart, and hole 1 does not start at 0°.`,
+      `Spacing = ${step}°. Hole ${k+1} is ${k} space${k>1?'s':''} past hole 1, so its angle = ${a0}° + ${k} × ${step}°.`,
+      `Radius = ${f3(dia)} ÷ 2. X offset = r × cos θ, Y offset = r × sin θ. Keep the signs the calculator gives you.`,
+      `cos ${a}° ≈ ${f4(cs(a))}, sin ${a}° ≈ ${f4(sn(a))}. Then add the center: X = ${f3(cx)} + X offset, Y = ${f3(cy)} + Y offset.`],
+    e:`Angle = ${a0}° + ${k} × ${step}° = ${a}°. r = ${f3(r)}. X = ${f3(cx)} + ${f3(r)} × cos ${a}° = ${f3(cx+ox)}. Y = ${f3(cy)} + ${f3(r)} × sin ${a}° = ${f3(cy+oy)}.`,
+    b:[SX,SY,cx+r+.4,cy+r+.4],
+    g:f=>[f.axes(),f.L(cx-r-.3,cy,cx+r+.3,cy,'cl'),f.L(cx,cy-r-.3,cx,cy+r+.3,'cl'),f.Ci(cx,cy,r,'bc'),...[...Array(n).keys()].map(i=>i===k?'':f.C(cx+r*cs(a0+i*step),cy+r*sn(a0+i*step),6,'hole')),
+      f.T(cx+r*cs(a0),cy+r*sn(a0),'1',10,-8),f.L(cx,cy,cx+ox,cy+oy,'dim'),f.A(cx,cy,26,0,a,'?°',44),f.P(cx+ox,cy+oy,'?',ox>=0?10:-10,oy>=0?-8:20,ox>=0?'start':'end'),f.dx(cx,f3(cx)),f.dy(cy,f3(cy))]};
+}
+
+// Topic 'chamfer': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gChamfer(){
+  const cx=R(2,3.5,.25),cy=R(1.5,2.5,.25),ch=pick([.25,.375,.5]),top=rnd()<.5,k=ch*cs(45);
+  const c=top?pt(cx-ch,cy):pt(cx,cy-ch);
+  const w=top?[pt(cx+ch,cy),pt(cx-ch,cy-ch),pt(cx-k,cy),pt(cx,cy-ch),pt(cx-2*ch,cy)]:[pt(cx,cy+ch),pt(cx-ch,cy-ch),pt(cx,cy-k),pt(cx-ch,cy),pt(cx,cy-2*ch)];
+  const ax=top?'X':'Y',ed=top?'top':'right';
+  return{t:'Chamfer start point',a:[{l:'X',v:top?cx-ch:cx},{l:'Y',v:top?cy:cy-ch}],path:[[0,cy],[cx-ch,cy],[cx,cy-ch],[cx,0]],m:[[top?[cx,cy-ch]:[cx-ch,cy],`That is where the chamfer meets the ${top?'right':'top'} edge. The question asks about the ${top?'top':'right'} edge.`],[[cx-ch,cy-ch],'Only one coordinate changes. The point stays on the edge, so the other coordinate is the same as the corner.'],[top?[cx+ch,cy]:[cx,cy+ch],'Right size, wrong direction. The chamfer comes back into the part from the corner.'],[top?[cx-k,cy]:[cx,cy-k],'No trig is needed here. The chamfer size is already the distance along the edge.'],[[cx,cy],'That is the sharp corner itself. The chamfer starts a short way back from it.']],sol:f=>[f.G([[cx-ch,cy],[cx,cy],[cx,cy-ch]],'tri'),top?f.T(cx-ch/2,cy,f3(ch),0,-8,'sol','middle'):f.T(cx,cy-ch/2,f3(ch),10,5,'sol')],
+    p:`A rectangular part runs from X0 Y0 to its top-right corner at ${pt(cx,cy)}. That corner gets a ${f3(ch)} × 45° chamfer. Where does the chamfer start on the ${ed} edge?`,
+    c,w,
+    h:[`A chamfer cuts the sharp corner off with a straight line, so each edge that meets the corner gets a little shorter.`,
+       `A size × 45° chamfer goes back that size along each edge, because at 45° both legs are equal.`,
+       `On the ${ed} edge, ${top?'Y':'X'} doesn't change. Only ${ax} moves.`,
+       `Move ${top?'left':'down'} from the corner's ${ax} (${f3(top?cx:cy)}) by ${f3(ch)}. No trig needed.`],
+    e:`A ${f3(ch)} × 45° chamfer comes back ${f3(ch)} along each edge. On the ${ed} edge ${top?'Y':'X'} stays ${f3(top?cy:cx)} and ${ax} = ${f3(top?cx:cy)} − ${f3(ch)} = ${f3(top?cx-ch:cy-ch)}. Start = ${c}.`,
+    b:[0,0,cx+.7,cy+.4],
+    g:f=>[f.G([[0,0],[cx,0],[cx,cy-ch],[cx-ch,cy],[0,cy]],'part'),f.axes(),f.L(cx-ch,cy,cx,cy,'dash'),f.L(cx,cy,cx,cy-ch,'dash'),f.C(cx,cy,4,'hollow'),
+      f.T(cx-ch/2,cy-ch/2,f3(ch)+' × 45°',-10,18,'lbl','end'),top?f.P(cx-ch,cy,'start = ?',0,-10,'middle'):f.P(cx,cy-ch,'start = ?',10,5),f.dx(cx,f3(cx)),f.dy(cy,f3(cy))]};
+}
+function gChamA(){
+  const cx=R(2,3.5,.25),cy=R(1.5,2.5,.25),a=pick([.25,.375,.5]),th=pick([15,30,60]),drop=a*tn(th),c=pt(cx,cy-drop);
+  return{t:'Angled chamfer',a:[{l:'X',v:cx},{l:'Y',v:cy-drop}],path:[[0,cy],[cx-a,cy],[cx,cy-drop],[cx,0]],
+    m:[[[cx,cy-a],`That would be right for a 45° chamfer. At ${th}° the two legs are not equal, so the drop has to come from trig.`],[[cx,cy-a*sn(th)],'Your Y matches what sine gives. You know the adjacent leg and want the opposite leg, so the function is tangent.'],[[cx,cy-a*tn(90-th)],`Your Y matches tan ${90-th}°. The ${th}° is measured from the top edge, at the point where the chamfer starts.`],[[cx-a,cy],'That is where the chamfer starts on the top edge. The question asks where it ends on the right edge.'],[[cx,cy+drop],'Right distance, wrong direction. The chamfer drops down from the corner.'],[[cx,drop],'That number is the drop by itself. Y is measured from the X axis, so take the drop away from the corner height.']],
+    sol:f=>[f.G([[cx-a,cy],[cx,cy],[cx,cy-drop]],'tri'),f.T(cx,cy-drop/2,f3(drop),10,5,'sol')],
+    p:`A rectangular part runs from X0 Y0 to its top-right corner at ${pt(cx,cy)}. A chamfer starts ${f3(a)} back from that corner on the top edge and runs at ${th}° to the top edge. Where does the chamfer end on the right edge?`,
+    c,h:[`The chamfer, the top edge and the right edge make a right triangle at the corner. The ${f3(a)} along the top edge is one leg; the drop down the right edge is the other.`,
+      `The ${th}° angle sits where the chamfer starts, so the ${f3(a)} leg is adjacent and the drop is opposite. That means tangent.`,
+      `Drop = ${f3(a)} × tan ${th}°. tan ${th}° ≈ ${f4(tn(th))}.`,
+      `The end point is on the right edge, so X is the corner's X. Y = ${f3(cy)} − drop.`],
+    e:`Drop = ${f3(a)} × tan ${th}° = ${f3(drop)}. X stays ${f3(cx)}. Y = ${f3(cy)} − ${f3(drop)} = ${f3(cy-drop)}. End = ${c}.`,
+    b:[0,0,cx+.7,cy+.4],
+    g:f=>[f.G([[0,0],[cx,0],[cx,cy-drop],[cx-a,cy],[0,cy]],'part'),f.axes(),f.L(cx-a,cy,cx,cy,'dash'),f.L(cx,cy,cx,cy-drop,'dash'),f.C(cx,cy,4,'hollow'),f.A(cx-a,cy,30,-th,0,th+'°',48,205),
+      f.T(cx-a/2,cy,f3(a),0,-8,'lbl','middle'),f.P(cx,cy-drop,'end = ?',10,5),f.dx(cx,f3(cx)),f.dy(cy,f3(cy))]};
+}
+
+// Topic 'cutter': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gCutter(){
+  const dia=pick([.25,.375,.5,.75,1]),r=dia/2,vert=rnd()<.5,neg=rnd()<.5;
+  if(vert){
+    const w=SX+R(1.75,3,.25),cxx=neg?w-r:w+r,p0=neg?w:w-1.25,p1=neg?w+1.25:w,ty=1.15,c='X'+f3(cxx);
+    return{t:'Cutter radius offset',a:[{l:'X',v:cxx}],path:[[cxx,.1],[cxx,2.15]],m:[[[neg?w-dia:w+dia],'It looks like you offset by the full diameter. The center is only one radius from the wall.'],[[neg?w+r:w-r],'Right distance, wrong side. That would put the center of the tool inside the part.'],[[w],'That puts the center of the tool right on the wall, so it would cut half its diameter into the part.']],sol:f=>[f.T(cxx,.15,'center X = '+f3(cxx),neg?-8:8,0,'sol',neg?'end':'start')],
+      p:`You're cutting a wall at X${f3(w)} with a ${f3(dia)} dia end mill, and the tool is on the ${neg?'left':'right'} side of the wall. Without cutter comp, what X does the tool centerline go to?`,
+      c,w:['X'+f3(neg?w-dia:w+dia),'X'+f3(neg?w+r:w-r),'X'+f3(w),'X'+f3(neg?w+dia:w-dia),'X'+f3(neg?w-r/2:w+r/2)],
+      h:[`The side of the cutter touches the wall, but the program drives the tool's center.`,
+         `The center sits one radius away from the wall. Radius = diameter ÷ 2 = ${f3(dia)} ÷ 2.`,
+         `The tool is on the ${neg?'left':'right'}, so its center is at a ${neg?'smaller':'larger'} X than the wall.`,
+         `Centerline X = wall X ${neg?'−':'+'} radius.`],
+      e:`Tool radius = ${f3(r)}. The tool is on the ${neg?'left':'right'}, so the centerline is at ${f3(w)} ${neg?'−':'+'} ${f3(r)} = ${f3(cxx)}.`,
+      b:[SX,0,Math.max(p1,cxx+r)+.4,2.2],
+      g:f=>[f.axes(),f.G([[p0,.4],[p1,.4],[p1,1.9],[p0,1.9]],'part'),f.T((p0+p1)/2,1.15,'part',0,5,'lbl','middle'),f.L(cxx,.1,cxx,2.15,'cl'),f.Ci(cxx,ty,r,'tool'),
+        f.L(cxx,ty,w,ty,'dim'),f.T(cxx,ty+r,'Ø'+f3(dia),0,-8,'lbl','middle'),f.T(cxx,.15,'center X = ?',neg?-8:8,0,'q',neg?'end':'start'),f.dx(w,'wall '+f3(w))]};
+  }
+  const w=SY+R(1.25,2,.25),cyy=neg?w-r:w+r,p0=neg?w:w-1,p1=neg?w+1:w,tx=1.6,c='Y'+f3(cyy);
+  return{t:'Cutter radius offset',a:[{l:'Y',v:cyy}],path:[[.2,cyy],[3.2,cyy]],m:[[[neg?w-dia:w+dia],'It looks like you offset by the full diameter. The center is only one radius from the wall.'],[[neg?w+r:w-r],'Right distance, wrong side. That would put the center of the tool inside the part.'],[[w],'That puts the center of the tool right on the wall, so it would cut half its diameter into the part.']],sol:f=>[f.T(3.2,cyy,'center Y = '+f3(cyy),0,neg?18:-8,'sol','end')],
+    p:`You're cutting a wall at Y${f3(w)} with a ${f3(dia)} dia end mill, and the tool is ${neg?'below':'above'} the wall. Without cutter comp, what Y does the tool centerline go to?`,
+    c,w:['Y'+f3(neg?w-dia:w+dia),'Y'+f3(neg?w+r:w-r),'Y'+f3(w),'Y'+f3(neg?w+dia:w-dia),'Y'+f3(neg?w-r/2:w+r/2)],
+    h:[`The side of the cutter touches the wall, but the program drives the tool's center.`,
+       `The center sits one radius away from the wall. Radius = diameter ÷ 2 = ${f3(dia)} ÷ 2.`,
+       `The tool is ${neg?'below':'above'} the wall, so its center is at a ${neg?'smaller':'larger'} Y than the wall.`,
+       `Centerline Y = wall Y ${neg?'−':'+'} radius.`],
+    e:`Tool radius = ${f3(r)}. The tool is ${neg?'below':'above'} the wall, so the centerline is at ${f3(w)} ${neg?'−':'+'} ${f3(r)} = ${f3(cyy)}.`,
+    b:[0,SY,3.3,Math.max(p1,cyy+r)+.3],
+    g:f=>[f.axes(),f.G([[.5,p0],[3,p0],[3,p1],[.5,p1]],'part'),f.T(2.3,(p0+p1)/2,'part',0,5,'lbl','middle'),f.L(.2,cyy,3.2,cyy,'cl'),f.Ci(tx,cyy,r,'tool'),
+      f.L(tx,cyy,tx,w,'dim'),f.T(tx-r,cyy,'Ø'+f3(dia),-8,-8,'lbl','end'),f.T(3.2,cyy,'center Y = ?',0,neg?18:-8,'q','end'),f.dy(w,f3(w))]};
+}
+
+// Topic 'inc': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gInc(pos){
+  let x1,y1,x2,y2;do{x1=SX+R(.5,3.5,.25);y1=SY+R(.5,2.5,.25);x2=SX+R(.5,3.5,.25);y2=SY+R(.5,2.5,.25)}while(Math.abs(x2-x1)<.75||Math.abs(y2-y1)<.5||(pos&&(x2<x1||y2<y1)));
+  const dx=x2-x1,dy=y2-y1,s=(a,b)=>`X${f3(a)} Y${f3(b)}`,c=s(dx,dy);
+  return{t:'Incremental move (G91)',a:[{l:'X',v:dx,n:1},{l:'Y',v:dy,n:1}],path:[[x1,y1],[x2,y2]],m:[[[x2,y2],'Those are the absolute coordinates of the end point, which is what G90 uses. G91 wants the distance from where the tool is now.'],[[x1,y1],'Those are the coordinates of where the tool already is.']],sol:f=>[f.T((x1+x2)/2,y1,'ΔX = '+f3(dx),0,dy>0?20:-10,'sol','middle'),f.T(x2,(y1+y2)/2,'ΔY = '+f3(dy),dx>0?10:-10,5,'sol',dx>0?'start':'end')],
+    p:`The tool is at X${f3(x1)} Y${f3(y1)} and needs to go to X${f3(x2)} Y${f3(y2)}. What do you program in incremental (G91)?`,
+    c,w:[s(x2,y2),s(dx,-dy),s(-dx,-dy),s(-dx,dy),s(x1,y1)],
+    h:[`G90 is absolute (positions measured from zero). G91 is incremental (the distance from where the tool is right now).`,
+       `Incremental move = end − start, worked out for each axis separately.`,
+       `ΔX = ${f3(x2)} − ${f3(x1)}, ΔY = ${f3(y2)} − ${f3(y1)}.`,
+       `Check the signs: the tool moves ${dx>0?'right':'left'} in X and ${dy>0?'up':'down'} in Y, so ΔX is ${dx>0?'positive':'negative'} and ΔY is ${dy>0?'positive':'negative'}.`],
+    e:`ΔX = ${f3(x2)} − ${f3(x1)} = ${f3(dx)}. ΔY = ${f3(y2)} − ${f3(y1)} = ${f3(dy)}. So G91 ${c}.`,
+    b:[SX,SY,Math.max(x1,x2)+.9,Math.max(y1,y2)+.4],
+    g:f=>[f.axes(),f.L(x1,y1,x2,y1,'dash'),f.L(x2,y1,x2,y2,'dash'),f.L(x1,y1,x2,y2,'ln arr'),
+      f.T((x1+x2)/2,y1,'ΔX = ?',0,dy>0?20:-10,'q','middle'),f.T(x2,(y1+y2)/2,'ΔY = ?',dx>0?10:-10,5,'q',dx>0?'start':'end'),
+      f.P(x1,y1,'start',dx>0?-8:8,dy>0?18:-8,dx>0?'end':'start'),f.T(x2,y2,'end',dx>0?10:-10,dy>0?-6:18,'pl',dx>0?'start':'end')]};
+}
+function gArcIJ(){
+  const cx=SX+R(1.5,2.5,.25),cy=SY+R(1.5,2.25,.25),r=pick([.5,.75,1]),a1=pick([0,45,90,135,180,225,270,315]),a2=a1+90,
+    sx=+(cx+r*cs(a1)).toFixed(4),sy=+(cy+r*sn(a1)).toFixed(4),ex=+(cx+r*cs(a2)).toFixed(4),ey=+(cy+r*sn(a2)).toFixed(4),I=cx-sx,J=cy-sy,c=`I${f3(I)} J${f3(J)}`;
+  const lab=(f,x,y,t,a,k='pl')=>f.T(x,y,t,16*cs(a),-16*sn(a)+5,k,cs(a)>.3?'start':cs(a)<-.3?'end':'middle');
+  return{t:'Arc center (I, J)',a:[{l:'I',v:I,n:1},{l:'J',v:J,n:1}],path:Object.assign([...Array(13).keys()].map(i=>[cx+r*cs(a1+i*7.5),cy+r*sn(a1+i*7.5)]),{g:'G03'}),
+    m:[[[cx,cy],'Those are the absolute coordinates of the center. I and J are incremental: the distance from the start point to the center.'],[[ex-sx,ey-sy],'That is the distance from the start point to the end point. I and J go from the start point to the center.'],[[sx-cx,sy-cy],'The direction is reversed. I and J are measured from the start point to the center, not from the center back to the start.']],
+    sol:f=>[f.Tri(sx,sy,cx,cy,'I '+f3(I),'J '+f3(J))],
+    p:`The tool is at ${pt(sx,sy)} and cuts a counterclockwise arc (G03) to ${pt(ex,ey)}. The center of the arc is at ${pt(cx,cy)}. What I and J values go in the G03 block?`,
+    c,h:[`In a G02 or G03 block, I and J tell the control where the center of the arc is. They are incremental, measured from the point where the arc starts.`,
+      `I goes with X and J goes with Y. Each one is a simple subtraction; no trig needed.`,
+      `I = center X − start X, J = center Y − start Y.`,
+      `I = ${f3(cx)} − ${f3(sx)}, J = ${f3(cy)} − ${f3(sy)}. Keep the sign: negative means the center is to the left of, or below, the start point.`],
+    e:`I = center X − start X = ${f3(cx)} − ${f3(sx)} = ${f3(I)}. J = center Y − start Y = ${f3(cy)} − ${f3(sy)} = ${f3(J)}. Block: G03 X${f3(ex)} Y${f3(ey)} ${c}.`,
+    b:[SX,SY,cx+r+.7,cy+r+.4],
+    g:f=>[f.axes(),f.L(sx,sy,cx,cy,'dash'),f.Arc(cx,cy,r,a1,a2,'ln arr'),f.C(cx,cy,4,'hollow'),lab(f,cx,cy,'center',a1+225,'lbl'),f.P(sx,sy,''),lab(f,sx,sy,'start',a1),lab(f,ex,ey,'end',a2),f.dx(cx,f3(cx)),f.dy(cy,f3(cy))]};
+}
+
+// Topic 'polar': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gPolar(){
+  const sx=SX+R(.5,1.5,.25),sy=SY+R(.5,1.25,.25),L=R(1.5,3,.25),th=pick([20,25,30,35,40,50,55,60,65,70]),dx=L*cs(th),dy=L*sn(th),c=pt(sx+dx,sy+dy);
+  return{t:'Line by length and angle',a:[{l:'X',v:sx+dx},{l:'Y',v:sy+dy}],path:[[sx,sy],[sx+dx,sy+dy]],m:[[[sx+dy,sy+dx],'It looks like cos and sin got swapped. The X move uses cosine, the Y move uses sine.'],[[dx,dy],'Those are the distances moved. The end point is those distances added to the start point.'],[[sx+dx,sy+L*tn(th)],'Your Y matches what tangent gives. The known side here is the hypotenuse, so the rise uses sine.'],[[sx+L,sy+dy],'Your X uses the full line length. Only the horizontal part of it counts, which is length times cosine.'],[[sx+dx,sy+L],'Your Y uses the full line length. Only the vertical part of it counts, which is length times sine.']],sol:f=>[f.L(sx+dx,sy,sx+dx,sy+dy,'dash'),f.Tri(sx,sy,sx+dx,sy+dy,f3(dx),f3(dy))],
+    p:`A line starts at ${pt(sx,sy)} and runs ${f3(L)} long at ${th}° above horizontal. Where does it end?`,
+    c,w:[pt(sx+dy,sy+dx),pt(dx,dy),pt(sx+dx,sy+L*tn(th)),pt(sx+L,sy+dy),pt(sx+dx,sy+L)],
+    h:[`The ${f3(L)} line is the hypotenuse. The dashed line is the side next to the angle (adjacent); the rise is the side across from it (opposite).`,
+       `For ΔX use cosine (adjacent ÷ hypotenuse). For ΔY use sine (opposite ÷ hypotenuse).`,
+       `ΔX = ${f3(L)} × cos ${th}°, ΔY = ${f3(L)} × sin ${th}°. cos ${th}° ≈ ${f4(cs(th))}, sin ${th}° ≈ ${f4(sn(th))}.`,
+       `Those are distances moved, not the end point. Add them to the start point ${pt(sx,sy)}.`],
+    e:`ΔX = ${f3(L)} × cos ${th}° = ${f3(dx)}. ΔY = ${f3(L)} × sin ${th}° = ${f3(dy)}. End = (${f3(sx)} + ${f3(dx)}, ${f3(sy)} + ${f3(dy)}) = ${c}.`,
+    b:[SX,SY,sx+dx+.5,sy+dy+.3],
+    g:f=>[f.axes(),f.L(sx,sy,sx+dx+.3,sy,'dash'),f.L(sx,sy,sx+dx,sy+dy),f.A(sx,sy,40,0,th,th+'°',60,th/2),f.T(sx+dx/2,sy+dy/2,f3(L),-12,-4,'lbl','end'),
+      f.P(sx,sy,'start',-8,-8,'end'),f.P(sx+dx,sy+dy,'end = ?',10,4),f.dx(sx,f3(sx)),f.dy(sy,f3(sy))]};
+}
+function gVert(){
+  const bx=SX+R(.5,1.5,.25),by=SY+R(.25,.75,.25),rise=R(1,2,.25),th=pick([10,15,20,25,30,35]),m=rise*tn(th),c='X'+f3(bx+m);
+  return{t:'Angle from vertical',a:[{l:'X',v:bx+m}],path:[[bx,by],[bx+m,by+rise]],m:[[[bx+rise*tn(90-th)],'It looks like you treated the angle as measured from horizontal. Here it is measured from the vertical line, so the rise is the adjacent side.'],[[bx+rise*sn(th)],'That matches what sine gives. The known side is adjacent to the angle and you want the opposite side, so the function is tangent.'],[[bx+rise*cs(th)],'That matches what cosine gives. The known side is adjacent to the angle and you want the opposite side, so the function is tangent.'],[[m],"That is how far the line moves in X. P's coordinate also includes B's X."],[[bx-m],'Right distance, wrong direction. The line leans to the right, so X gets bigger.']],sol:f=>[f.G([[bx,by],[bx,by+rise],[bx+m,by+rise]],'tri'),f.T(bx+m/2,by+rise,f3(m),0,-8,'sol','middle')],
+    p:`Point B is at ${pt(bx,by)}. A line goes up and to the right from B at ${th}° measured from VERTICAL, rising ${f3(rise)} to point P. What is P's X coordinate?`,
+    c,w:['X'+f3(bx+rise*tn(90-th)),'X'+f3(bx+rise*sn(th)),'X'+f3(m),'X'+f3(bx+rise*cs(th)),'X'+f3(bx-m)],
+    h:[`Look at where the angle is: it's between the slanted line and the dashed VERTICAL line, not the horizontal.`,
+       `That makes the ${f3(rise)} rise the side next to the ${th}° angle (adjacent), and the X move the side across from it (opposite).`,
+       `Opposite and adjacent means tangent: X move = ${f3(rise)} × tan ${th}°.`,
+       `tan ${th}° ≈ ${f4(tn(th))}. That's how far P is from B in X, so add B's X (${f3(bx)}).`],
+    e:`From vertical, the ${f3(rise)} rise is adjacent and the X move is opposite. X move = ${f3(rise)} × tan ${th}° = ${f3(m)}. P's X = ${f3(bx)} + ${f3(m)} = ${f3(bx+m)}.`,
+    b:[SX,SY,bx+m+.9,by+rise+.3],
+    g:f=>[f.axes(),f.L(bx,by,bx,by+rise,'dash'),f.L(bx,by+rise,bx+m,by+rise,'dash'),f.L(bx,by,bx+m,by+rise),f.A(bx,by,45,90-th,90,th+'°',62,90-th-14),
+      f.T(bx,by+rise/2,f3(rise),-8,0,'lbl','end'),f.P(bx,by,'B',10,16),f.P(bx+m,by+rise,'P (X = ?)',10,4),f.dx(bx,f3(bx)),f.dy(by,f3(by))]};
+}
+function gDist(){
+  const x1=SX+R(.5,1.5,.25),y1=SY+R(.5,1.25,.25),dx=R(1,2.5,.25),dy=R(.75,2,.25),x2=x1+dx,y2=y1+dy,d=Math.hypot(dx,dy),c=f3(d);
+  return{t:'Distance between two holes',a:[{l:'Distance',v:d}],path:[[x1,y1],[x2,y2]],
+    m:[[[dx+dy],'It looks like you added the two legs. The straight-line distance is the hypotenuse: square each leg, add them, then take the square root.'],[[dx*dx+dy*dy],'One step left: take the square root.'],[[Math.hypot(x2,y2)],"It looks like you used hole 2's coordinates directly. Use the differences between the two holes instead."],[[dx],'That is only the X distance between the holes. The straight-line distance also includes the Y distance.'],[[dy],'That is only the Y distance between the holes. The straight-line distance also includes the X distance.']],
+    sol:f=>[f.Tri(x1,y1,x2,y2,f3(dx),f3(dy)),f.T((x1+x2)/2,(y1+y2)/2,f3(d),-10,-6,'sol','end')],
+    p:`Hole 1 is at ${pt(x1,y1)} and hole 2 is at ${pt(x2,y2)}. What is the straight-line distance between their centers?`,
+    c,h:[`Draw a right triangle between the holes: one leg is the X distance, the other is the Y distance, and the line between the holes is the hypotenuse.`,
+      `ΔX = ${f3(x2)} − ${f3(x1)}, ΔY = ${f3(y2)} − ${f3(y1)}.`,
+      `Pythagorean theorem: distance = √(ΔX² + ΔY²).`,
+      `ΔX² + ΔY² = ${f3(dx*dx+dy*dy)}. Take the square root of that.`],
+    e:`ΔX = ${f3(dx)}, ΔY = ${f3(dy)}. Distance = √(${f3(dx)}² + ${f3(dy)}²) = √${f3(dx*dx+dy*dy)} = ${c}.`,
+    b:[SX,SY,x2+.6,y2+.4],
+    g:f=>[f.axes(),f.L(x1,y1,x2,y1,'dash'),f.L(x2,y1,x2,y2,'dash'),f.L(x1,y1,x2,y2),f.C(x1,y1,7,'hole'),f.C(x2,y2,7,'hole'),f.T(x1,y1,'hole 1',-12,5,'lbl','end'),f.T(x2,y2,'hole 2',0,-14,'lbl','middle'),
+      f.T((x1+x2)/2,(y1+y2)/2,'d = ?',-10,-6,'q','end'),f.dx(x1,f3(x1)),f.dx(x2,f3(x2)),f.dy(y1,f3(y1)),f.dy(y2,f3(y2))]};
+}
+
+// Topic 'print': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gCenter(){
+  const Lg=R(3,6,.25),Wd=R(2,4,.25),hx=Lg/2,hy=Wd/2,c=pt(hx,hy);
+  return{t:'Center of the part',a:[{l:'X',v:hx},{l:'Y',v:hy}],path:[[0,0],[hx,hy]],
+    m:[[[Lg,Wd],'That uses the full size of the part. The center is halfway along each side.']],
+    sol:f=>[f.Tri(0,0,hx,hy,f3(hx),f3(hy))],
+    p:`A rectangular part is ${f3(Lg)} long in X and ${f3(Wd)} wide in Y. X0 Y0 is the bottom-left corner. A hole goes in the exact center of the part. What are its coordinates?`,
+    c,h:[`The print only gives the overall size. The center of a rectangle is halfway along its length and halfway across its width.`,
+      `X = length ÷ 2 and Y = width ÷ 2, because the origin is on the corner.`,
+      `X = ${f3(Lg)} ÷ 2.`,`Y = ${f3(Wd)} ÷ 2.`],
+    e:`X = ${f3(Lg)} ÷ 2 = ${f3(hx)}. Y = ${f3(Wd)} ÷ 2 = ${f3(hy)}.`,
+    b:[0,0,Lg+1,Wd+.5],
+    g:f=>[f.G([[0,0],[Lg,0],[Lg,Wd],[0,Wd]],'part'),f.axes(),f.L(hx-.5,hy,hx+.5,hy,'cl'),f.L(hx,hy-.5,hx,hy+.5,'cl'),f.DH(0,Lg,Wd,f3(Lg),-14),f.DV(0,Wd,Lg,f3(Wd),16),f.P(hx,hy,'?',10,-8)]};
+}
+function gCL(){
+  const Lg=R(3,6,.5),Wd=R(2,4,.5),[nm,sx,sy]=pick([['top-right',1,1],['top-left',-1,1],['bottom-left',-1,-1],['bottom-right',1,-1]]),ax=sx*Lg/2,ay=sy*Wd/2,c=pt(ax,ay);
+  return{t:'Centerline origin',a:[{l:'X',v:ax,n:1},{l:'Y',v:ay,n:1}],path:[[0,0],[ax,ay]],
+    m:[[[sx*Lg,sy*Wd],'That uses the full size of the part. With zero in the middle, each corner is only half the length and half the width away.'],[[Lg/2,Wd/2],'The numbers are right but a negative sign is missing. Left of zero, X is negative; below zero, Y is negative.'],[[Lg,Wd],'That uses the full size and drops the signs. Each corner is half the length and half the width from zero.']],
+    sol:f=>[f.Tri(0,0,ax,ay,f3(ax),f3(ay))],
+    p:`A rectangular part is ${f3(Lg)} long in X and ${f3(Wd)} wide in Y. X0 Y0 is at the center of the part. What are the coordinates of the ${nm} corner?`,
+    c,h:[`Zero is in the middle of the part, so the part reaches the same distance on both sides of it.`,
+      `Each corner is half the length away in X and half the width away in Y.`,
+      `Half the length = ${f3(Lg)} ÷ 2. Half the width = ${f3(Wd)} ÷ 2.`,
+      `Now the signs: this corner is to the ${sx>0?'right':'left'} of zero and ${sy>0?'above':'below'} it, so X is ${sx>0?'positive':'negative'} and Y is ${sy>0?'positive':'negative'}.`],
+    e:`Half the length = ${f3(Lg/2)}, half the width = ${f3(Wd/2)}. The ${nm} corner is ${sx>0?'right of':'left of'} zero and ${sy>0?'above':'below'} it, so it is at ${c}.`,
+    b:[-Lg/2-.4,-Wd/2-.4,Lg/2+1,Wd/2+.5],
+    g:f=>[f.G([[-Lg/2,-Wd/2],[Lg/2,-Wd/2],[Lg/2,Wd/2],[-Lg/2,Wd/2]],'part'),f.axes(),f.DH(-Lg/2,Lg/2,Wd/2,'',-14),f.T(-Lg/4,Wd/2,f3(Lg),0,-20,'lbl','middle'),f.DV(-Wd/2,Wd/2,Lg/2,'',16),f.T(Lg/2,-Wd/4,f3(Wd),23,5),f.P(ax,ay,'?',sx>0?-10:10,sy>0?20:-10,sx>0?'end':'start')]};
+}
+function gSym(){
+  const Lg=R(3.5,6,.5),Wd=R(1.5,3,.5),S=R(1,Lg-1.5,.25),left=rnd()<.5,hx=Lg/2+(left?-1:1)*S/2,ox=Lg/2+(left?1:-1)*S/2,hy=Wd/2,c=pt(hx,hy);
+  return{t:'Holes centered on the part',a:[{l:'X',v:hx},{l:'Y',v:hy}],path:[[0,0],[hx,hy]],
+    m:[[[Lg/2+(left?-1:1)*S,hy],'It looks like you used the full spacing. Each hole is only half the spacing away from the center of the part.'],[[Lg/2,hy],'That is the center of the part. The hole is half the spacing to one side of it.'],[[ox,hy],'That is the other hole of the pair.'],[[S/2,hy],'That is the distance from the center of the part. Zero is on the corner, so it has to be combined with half the length.'],[[hx,Wd],'The holes sit on the centerline, so Y is half the width.']],
+    sol:f=>[f.Tri(0,0,hx,hy,f3(hx),f3(hy))],
+    p:`A part is ${f3(Lg)} long and ${f3(Wd)} wide, with X0 Y0 on the bottom-left corner. Two holes are ${f3(S)} apart, centered on the part in both directions. What are the coordinates of the ${left?'left':'right'} hole?`,
+    c,h:[`"Centered" means the middle of the hole pair is the middle of the part. Start by finding the center of the part.`,
+      `Center of the part: X = ${f3(Lg)} ÷ 2, Y = ${f3(Wd)} ÷ 2. Both holes sit at that Y.`,
+      `Each hole is half the spacing from the center: ${f3(S)} ÷ 2.`,
+      `The ${left?'left':'right'} hole is at center X ${left?'−':'+'} half the spacing.`],
+    e:`Center X = ${f3(Lg/2)}. Half the spacing = ${f3(S/2)}. X = ${f3(Lg/2)} ${left?'−':'+'} ${f3(S/2)} = ${f3(hx)}. Y = ${f3(Wd)} ÷ 2 = ${f3(hy)}.`,
+    b:[0,0,Lg+1,Wd+.5],
+    g:f=>[f.G([[0,0],[Lg,0],[Lg,Wd],[0,Wd]],'part'),f.axes(),f.L(.2,hy,Lg-.2,hy,'cl'),f.L(Lg/2,.15,Lg/2,Wd-.15,'cl'),f.DH(0,Lg,Wd,f3(Lg),-14),f.DV(0,Wd,Lg,f3(Wd),16),f.DH(Math.min(hx,ox),Math.max(hx,ox),hy,f3(S),24),f.C(ox,hy,6,'hole'),f.P(hx,hy,'?',0,-12,'middle')]};
+}
+function gMissing(){
+  const a=R(.75,2,.25),b=R(.75,2,.25),cc=R(.75,2,.25),Lg=a+b+cc,h1=2,h2=1.4,h3=.8,c=f3(b);
+  return{t:'Missing dimension',a:[{l:'Length',v:b}],path:[[a,h2],[a+b,h2]],
+    m:[[[Lg-a],'Only one of the known steps was taken off. Both known steps have to come off the overall length.'],[[Lg-cc],'Only one of the known steps was taken off. Both known steps have to come off the overall length.'],[[a+cc],'That is the two known steps added together. Take that total away from the overall length.'],[[Lg],'That is the overall length of the part.']],
+    sol:f=>[f.T(a+b/2,h2,f3(b),0,-14,'sol','middle')],
+    p:`A stepped part is ${f3(Lg)} long overall. The first step is ${f3(a)} long and the last step is ${f3(cc)} long. The print does not give the middle step. How long is it?`,
+    c,h:[`Prints often leave one dimension out because it can be worked out from the others.`,
+      `The three steps together make up the overall length.`,
+      `Middle step = overall length − first step − last step.`,
+      `Middle step = ${f3(Lg)} − ${f3(a)} − ${f3(cc)}.`],
+    e:`Middle step = ${f3(Lg)} − ${f3(a)} − ${f3(cc)} = ${c}.`,
+    b:[0,0,Lg+.4,2.6],
+    g:f=>[f.G([[0,0],[0,h1],[a,h1],[a,h2],[a+b,h2],[a+b,h3],[Lg,h3],[Lg,0]],'part'),f.axes(),f.DH(0,Lg,0,f3(Lg),30),f.DH(0,a,h1,f3(a),-10),f.DH(a,a+b,h2,'',-10),f.T(a+b/2,h2,'?',0,-16,'q','middle'),f.DH(a+b,Lg,h3,f3(cc),-10)]};
+}
+function gFar(){
+  const Lg=R(3,6,.25),Wd=R(2,3.5,.25),e=R(.5,1.5,.25),t=R(.5,1,.25),hx=Lg-e,hy=Wd-t,c=pt(hx,hy);
+  return{t:'Dimensioned from the far edges',a:[{l:'X',v:hx},{l:'Y',v:hy}],path:[[0,0],[hx,hy]],
+    m:[[[e,t],'Those are the distances from the right and top edges. Zero is on the bottom-left corner, so each one has to come off the overall size.'],[[Lg+e,Wd+t],'Adding puts the hole outside the part. The dimensions come back in from the far edges, so they are taken away.'],[[Lg,Wd],'That is the top-right corner of the part. The hole is in from that corner by the two dimensions.']],
+    sol:f=>[f.Tri(0,0,hx,hy,f3(hx),f3(hy))],
+    p:`A part is ${f3(Lg)} long and ${f3(Wd)} wide, with X0 Y0 on the bottom-left corner. A hole is dimensioned ${f3(e)} from the right edge and ${f3(t)} from the top edge. What are the hole's coordinates?`,
+    c,h:[`The hole is dimensioned from the right and top edges, but the machine measures from the bottom-left corner.`,
+      `The right edge is at X = the overall length, and the top edge is at Y = the overall width.`,
+      `X = overall length − distance from the right edge. Y = overall width − distance from the top edge.`,
+      `X = ${f3(Lg)} − ${f3(e)}. Y = ${f3(Wd)} − ${f3(t)}.`],
+    e:`X = ${f3(Lg)} − ${f3(e)} = ${f3(hx)}. Y = ${f3(Wd)} − ${f3(t)} = ${f3(hy)}.`,
+    b:[0,0,Lg+1,Wd+.3],
+    g:f=>[f.G([[0,0],[Lg,0],[Lg,Wd],[0,Wd]],'part'),f.axes(),f.DH(0,Lg,0,f3(Lg),30),f.DV(0,Wd,Lg,f3(Wd),16),f.DH(hx,Lg,hy,f3(e),0),f.DV(hy,Wd,hx,'',0),f.T(hx,(hy+Wd)/2,f3(t),-8,5,'lbl','end'),f.P(hx,hy,'?',-10,18,'end')]};
+}
+function gSlot(){
+  const xs=R(.5,1,.25),SL=R(1.5,3,.25),w=pick([.25,.375,.5,.75]),yc=R(.75,1.25,.25),left=rnd()<.5,cL=xs+w/2,cR=xs+SL-w/2,hx=left?cL:cR,c=pt(hx,yc),Lg=xs+SL+.75,Wd=2*yc;
+  const arc=(x,a0)=>[...Array(13).keys()].map(i=>[x+w/2*cs(a0+i*15),yc+w/2*sn(a0+i*15)]);
+  return{t:'Slot end radius',a:[{l:'X',v:hx},{l:'Y',v:yc}],path:[[cL,yc],[cR,yc]],
+    m:[[[left?xs:xs+SL,yc],'That is the very end of the slot. The center of the end radius is one radius in from there.'],[[left?xs+w:xs+SL-w,yc],'It looks like you came in by the full slot width. The end radius is half the width.'],[[xs+SL/2,yc],'That is the middle of the whole slot, not the center of the end radius.'],[[left?cR:cL,yc],'That is the center of the radius at the other end of the slot.']],
+    sol:f=>[f.T(hx,yc+w/2,f3(hx),0,-8,'sol','middle')],
+    p:`A slot is ${f3(w)} wide and ${f3(SL)} long end to end. Its left end is at X${f3(xs)} and its centerline is at Y${f3(yc)}. Where is the center of the radius at the ${left?'left':'right'} end? That is where the cutter starts or stops.`,
+    c,h:[`The ends of a slot are half circles. The print gives the slot width, which is the diameter of those half circles.`,
+      `Radius = width ÷ 2 = ${f3(w)} ÷ 2. The center of each end radius is one radius in from the end of the slot.`,
+      left?`The left end is at X${f3(xs)}, so the center is at ${f3(xs)} + radius.`:`The right end is at X = ${f3(xs)} + ${f3(SL)}. The center is one radius back from there.`,
+      `Y does not change: the centers are on the slot's centerline.`],
+    e:left?`Radius = ${f3(w/2)}. X = ${f3(xs)} + ${f3(w/2)} = ${f3(hx)}. Y is the centerline, ${f3(yc)}.`:`Radius = ${f3(w/2)}. Right end = ${f3(xs)} + ${f3(SL)} = ${f3(xs+SL)}. X = ${f3(xs+SL)} − ${f3(w/2)} = ${f3(hx)}. Y is the centerline, ${f3(yc)}.`,
+    b:[0,0,Lg+.9,Wd+.3],
+    g:f=>[f.G([[0,0],[Lg,0],[Lg,Wd],[0,Wd]],'part'),f.axes(),f.G([...arc(cL,90),...arc(cR,270)],'hole'),f.L(xs-.15,yc,xs+SL+.15,yc,'cl'),f.DH(xs,xs+SL,yc-w/2,f3(SL),26),f.DV(yc-w/2,yc+w/2,Lg,f3(w),16),f.P(hx,yc,''),f.T(hx,yc+w/2,'?',0,-8,'pl','middle'),f.dx(xs,f3(xs)),f.dy(yc,f3(yc))]};
+}
+function gBoltMid(){
+  const Lg=R(4,6,.5),Wd=R(3,4,.5),dia=pick([1.5,2,2.5]),r=dia/2,a=pick([30,45,60,120,135,150,210,225,240,300,315,330]),cx=Lg/2,cy=Wd/2,ox=r*cs(a),oy=r*sn(a),c=pt(cx+ox,cy+oy);
+  return{t:'Bolt circle centered on the part',a:[{l:'X',v:cx+ox},{l:'Y',v:cy+oy}],path:[[cx,cy],[cx+ox,cy+oy]],
+    m:[[[ox,oy],'Those are the offsets from the center of the bolt circle. The center of the part still has to be added.'],[[Lg+ox,Wd+oy],'It looks like the full length and width were used for the center. The center of the part is half of each.'],[[cx+2*ox,cy+2*oy],'It looks like you used the diameter. The trig works off the radius, which is half of it.'],[[cx+oy,cy+ox],'It looks like cos and sin got swapped. X uses cosine, Y uses sine.'],[[cx+Math.abs(ox),cy+Math.abs(oy)],'It looks like a negative sign got dropped. Past 90° cosine is negative, and past 180° sine is negative.']],
+    sol:f=>[f.Tri(cx,cy,cx+ox,cy+oy,f3(ox),f3(oy))],
+    p:`A part is ${f3(Lg)} long and ${f3(Wd)} wide, with X0 Y0 on the bottom-left corner. A ${f3(dia)} diameter bolt circle is centered on the part. What are the coordinates of the hole at ${a}°?`,
+    c,h:[`Two steps. First find the center of the bolt circle: it is the center of the part, which the print does not dimension directly.`,
+      `Center X = ${f3(Lg)} ÷ 2, center Y = ${f3(Wd)} ÷ 2.`,
+      `Radius = ${f3(dia)} ÷ 2. X offset = r × cos ${a}°, Y offset = r × sin ${a}°. cos ${a}° ≈ ${f4(cs(a))}, sin ${a}° ≈ ${f4(sn(a))}.`,
+      `Add each offset, with its sign, to the center.`],
+    e:`Center = (${f3(cx)}, ${f3(cy)}). r = ${f3(r)}. X = ${f3(cx)} ${pm(ox)} = ${f3(cx+ox)}. Y = ${f3(cy)} ${pm(oy)} = ${f3(cy+oy)}.`,
+    b:[0,0,Lg+1,Wd+.5],
+    g:f=>[f.G([[0,0],[Lg,0],[Lg,Wd],[0,Wd]],'part'),f.axes(),f.L(cx-r-.3,cy,cx+r+.3,cy,'cl'),f.L(cx,cy-r-.3,cx,cy+r+.3,'cl'),f.Ci(cx,cy,r,'bc'),...[90,180,270].map(d=>f.C(cx+r*cs(a+d),cy+r*sn(a+d),4,'hole')),
+      f.L(cx,cy,cx+ox,cy+oy,'dim'),f.A(cx,cy,14,0,a,'',0),f.T(cx,cy,a+'°',0,r>0?34:0,'ang','middle'),f.P(cx+ox,cy+oy,'?',ox>=0?10:-10,oy>=0?-8:20,ox>=0?'start':'end'),f.DH(0,Lg,Wd,f3(Lg),-14),f.DV(0,Wd,Lg,f3(Wd),16)]};
+}
+function gCutMid(){
+  const Lg=R(3,5,.5),th=pick([20,25,30,35]),run=Lg/2,rise=run*tn(th),Wd=Math.ceil((rise+.6)*4)/4,c=pt(Lg,rise);
+  return{t:'Angled cut from a midpoint',a:[{l:'X',v:Lg},{l:'Y',v:rise}],path:[[0,0],[run,0],[Lg,rise],[Lg,Wd]],
+    m:[[[Lg,Lg*tn(th)],'It looks like the full length was used as the run. The cut starts at the midpoint of the edge, so the run is only half the length.'],[[Lg,run*sn(th)],'Your Y matches what sine gives. You know the adjacent side and want the opposite side, so the function is tangent.'],[[Lg,run*tn(90-th)],`Your Y matches tan ${90-th}°, the other angle in the triangle. Use the ${th}° angle where the cut starts.`],[[run,rise],'C is on the right edge, so its X is the full length of the part.']],
+    sol:f=>[f.Tri(run,0,Lg,rise,f3(run),f3(rise))],
+    p:`A part is ${f3(Lg)} long and ${f3(Wd)} wide, with X0 Y0 on the bottom-left corner. An angled cut starts at the midpoint of the bottom edge and runs up and to the right at ${th}° until it meets the right edge at C. What is C?`,
+    c,h:[`The print does not say where the cut starts in numbers. "Midpoint of the bottom edge" means half the length.`,
+      `Run = from the midpoint to the right edge = ${f3(Lg)} ÷ 2.`,
+      `You know the adjacent side (the run) and want the opposite side (the rise): rise = run × tan ${th}°. tan ${th}° ≈ ${f4(tn(th))}.`,
+      `The cut starts on the bottom edge at Y0, so C's Y is just the rise. C's X is the right edge.`],
+    e:`Run = ${f3(Lg)} ÷ 2 = ${f3(run)}. Rise = ${f3(run)} × tan ${th}° = ${f3(rise)}. C = ${c}.`,
+    b:[0,0,Lg+1,Wd+.5],
+    g:f=>[f.G([[0,0],[run,0],[Lg,rise],[Lg,Wd],[0,Wd]],'part'),f.axes(),f.L(run,0,Lg,0,'dash'),f.L(Lg,0,Lg,rise,'dash'),f.A(run,0,34,0,th,th+'°',54,th/2),f.T(run,0,'midpoint',0,30,'lbl','middle'),f.L(run,0,run,-.12,'dim'),
+      f.P(Lg,rise,'C = ?',-10,-8,'end'),f.DH(0,Lg,Wd,f3(Lg),-14),f.DV(0,Wd,Lg,f3(Wd),16)]};
+}
+
+// Topic 'wall': generators copied verbatim from the 2026-12-19 export.
+
+
+
+function gWall(left){
+  const SX0=SX,th=pick([30,35,40,45,50,55,60]),run=R(.4,.9,.025),yb=SY+R(.3,.8,.05);
+  let bx,xw;if(left){xw=SX+R(.25,.75,.05);bx=xw+run}else{bx=SX+R(.5,1,.05);xw=bx+run}
+  const rise=run*tn(th),cy=yb+rise,top=cy+.25,c=pt(xw,cy);
+  return{t:'Angled line to a wall',a:[{l:'X',v:xw},{l:'Y',v:cy}],path:[[bx,yb],[xw,cy]],m:[[[xw,yb+run*sn(th)],'Your Y matches what sine gives. You know the adjacent side and want the opposite side, so the function is tangent.'],[[xw,yb+run*cs(th)],'Your Y matches what cosine gives. You know the adjacent side and want the opposite side, so the function is tangent.'],[[xw,yb+run*tn(90-th)],`Your Y matches tan ${90-th}°, the other angle in the triangle. Use the ${th}° angle at B.`],[[xw,rise],'That number is the rise by itself. Y is measured from the X axis, so the bottom edge still has to be added.'],[[xw,yb+run/cs(th)],'It looks like you found the length of the slanted line. You want the vertical rise, which is the side opposite the angle.'],[[bx,cy],"C sits on the wall, so its X is the wall's X, not B's."]],sol:f=>[f.Tri(bx,yb,xw,cy,f3(run),f3(rise))],
+    p:`The ${left?'left':'right'} wall is at X${f3(xw)} and the bottom edge is at Y${f3(yb)}. Point B is at ${pt(bx,yb)}. A line runs ${left?'up and to the left':'up and to the right'} from B at ${th}° from horizontal until it meets the wall at C. What is C?`,
+    c,w:[pt(xw,yb+run*tn(90-th)),pt(xw,yb+run*sn(th)),pt(xw,yb+run/cs(th)),pt(xw,rise),pt(xw,yb+run*cs(th))],
+    h:[`Picture the right triangle: the dashed line from B to the wall is one leg, the wall is the other leg, and the slanted line is the hypotenuse.`,
+       `You know the side next to the ${th}° angle (adjacent) and want the side across from it (opposite). Opposite and adjacent means tangent: tan θ = opposite ÷ adjacent.`,
+       `Adjacent = ${left?`B's X − wall X = ${f3(bx)} − ${f3(xw)}`:`wall X − B's X = ${f3(xw)} − ${f3(bx)}`}. Rearrange the formula: rise = adjacent × tan ${th}°.`,
+       `tan ${th}° ≈ ${f4(tn(th))}. The rise starts at the bottom edge, so C's Y = ${f3(yb)} + rise. C's X is just the wall.`],
+    e:`Run = ${f3(run)}. Rise = ${f3(run)} × tan ${th}° = ${f3(run)} × ${f4(tn(th))} = ${f3(rise)}. Y = ${f3(yb)} + ${f3(rise)} = ${f3(cy)}. C = ${c}.`,
+    b:[SX,SY,Math.max(bx,xw)+(left?.6:.2),top],
+    g:f=>[f.axes(),f.L(xw,cy,xw,top),f.L(xw,cy,bx,yb),left?f.L(bx,yb,bx+.6,yb):f.L(Math.max(SX0+.05,bx-.45),yb,bx,yb),f.L(xw,yb,bx,yb,'dash'),
+      left?f.A(bx,yb,34,180-th,180,th+'°',54):f.A(bx,yb,34,0,th,th+'°',54),f.P(bx,yb,'B',left?6:-6,22,left?'start':'end'),f.P(xw,cy,'C = ?',left?10:-10,5,left?'start':'end'),
+      f.dx(xw,f3(xw)),f.dx(bx,f3(bx)),f.dy(yb,f3(yb))]};
+}
+
+// Set construction from the 2026-12-19 export. Changes from the original: shared
+// state goes through setters, options are an argument, build returns the set, and
+// the random source and shift are restored even when a generator throws.
+
+
+
+
+
+
+
+
+
+
+const ALL=255;
+const TOPICS=[['wall','Angled lines'],['bolt','Bolt circles'],['polar','Lengths and distances'],['angle','Triangle sides and angles'],['chamfer','Chamfers'],['inc','Programming moves'],['cutter','Cutter offset'],['print','Reading the print']];
+
+function mkq(k,g,shift){
+  const sub=Math.floor(rnd()*1e9),qd=shift?Math.floor(rnd()*4):0,main=rnd;
+  let q;
+  try{
+    setShift(0,0);setRnd(mb(sub));q=g();
+    if(qd){const b=q.b;setShift(qd&1?-Math.ceil(b[2]*4)/4:0,qd&2?-Math.ceil(b[3]*4)/4:0);setRnd(mb(sub));q=g()}
+  }finally{setRnd(main);setShift(0,0)}
+  q.k=k;q.sh=qd;
+  // n marks a field that must offer a minus key. It depends on the slot, never on
+  // the drawn quadrant, so the keyboard does not give away the sign of the answer.
+  if(shift)q.a.forEach(f=>{if(/^[XYIJ]$/.test(f.l))f.n=1});
+  const neg=q.a.filter(f=>/^[XY]$/.test(f.l)&&f.v<-.00005);
+  if(k!=='inc'&&q.a.some(f=>/^[XY]$/.test(f.l))&&(qd||neg.length)){
+    const note=neg.length?'Check the signs: '+neg.map(f=>f.l==='X'?'this point is left of the Y axis, so X is negative':'this point is below the X axis, so Y is negative').join(', and ')+'.':'Check the signs: this point is right of and above zero, so both values are positive.';
+    q.h=q.h.slice();q.h[q.h.length-1]+=' '+note;q.e+=' '+note;
+  }
+  return q;
+}
+const LV={
+  0:d=>[['angle',()=>gSide()],['angle',()=>gSide()],['bolt',gBolt0],['angle',gAngle],['print',gSym],['print',gFar],['print',gSlot],['print',gMissing],['chamfer',gChamfer],['inc',()=>gInc(1)]],
+  1:d=>[['wall',()=>gWall(d),1],['wall',()=>gWall(!d),1],['bolt',gBoltO],['bolt',gBoltC,1],['polar',gPolar,1],['polar',gVert,1],['inc',gInc,1],['cutter',gCutter,1],['print',gCL],['print',gFar]],
+  2:d=>[['wall',()=>gWall(d),1],['print',gCutMid],['bolt',gBoltS,1],['print',gBoltMid],['polar',gDist,1],['polar',gVert,1],['angle',gTaper],['chamfer',gChamA],['inc',gArcIJ,1],['cutter',gCutter,1]]
+};
+function build(sd,opt={lv:1,mask:ALL}){
+  try{
+    setRnd(mb(sd));
+    const d=rnd()<.5,on=([k])=>opt.mask>>TOPICS.findIndex(t=>t[0]===k)&1;
+    const list=LV[opt.lv](d);let pool=list.filter(on);
+    if(!pool.length){const seen=new Set();pool=[0,1,2].flatMap(l=>LV[l](d)).filter(e=>on(e)&&!seen.has(e[1])&&seen.add(e[1])).map(e=>opt.lv?e:[e[0],e[1],0])}
+    if(!pool.length)pool=list;
+    return [...Array(10).keys()].map(i=>{const[k,g,sh]=pool[i%pool.length];return mkq(k,g,sh&&opt.lv>0)});
+  }finally{setRnd(Math.random);setShift(0,0)}
+}
+
+// Answer parsing, grading and wrong-answer feedback from the 2026-12-19 export.
+// Parsing and grading are unchanged. Feedback differs from the original in how a
+// listed mistake (q.m) is chosen; see matchMistake.
+
+const parseNumber=t=>{t=String(t).replace(/[−–]/g,'-').replace(/[^0-9.\-]/g,'');return t===''||t==='-'||t==='.'?NaN:parseFloat(t)};
+
+const within=(x,f)=>Math.abs(x-f.v)<=(f.tol??.001)+1e-9;
+const grade=(q,v)=>q.a.map((f,j)=>within(v[j],f));
+
+const near=(x,y,f)=>Math.abs(x-y)<=(f.u?Math.max(.003,Math.abs(y)*.012):.0006);
+
+const SAME=1e-4;
+
+// The original took the first entry that matched the wrong fields and ignored the
+// rest, so a different mistake sharing one coordinate could win. Here:
+// 1. Entries that explain every field beat entries that explain only the wrong ones.
+// 2. Among those, the closest values win. Entries closer together than the four
+//    displayed decimals cannot be told apart, so all their messages are returned.
+// exact means the typed values equal the mistake to four decimals. That beats the
+// rounding message, which would otherwise call a wrong method right.
+function matchMistake(q,v,good){
+  const bad=q.a.map((_,j)=>j).filter(j=>!good[j]);
+  const hits=(q.m||[]).filter(([mv])=>bad.every(j=>near(v[j],mv[j],q.a[j])));
+  const full=hits.filter(([mv])=>q.a.every((f,j)=>!good[j]||within(mv[j],f)));
+  const pool=(full.length?full:hits).map(([mv,text])=>({text,d:Math.max(...bad.map(j=>Math.abs(v[j]-mv[j])))}));
+  const best=Math.min(...pool.map(p=>p.d));
+  return{texts:[...new Set(pool.filter(p=>p.d<=best+SAME).map(p=>p.text))],exact:full.length>0&&best<=SAME};
+}
+
+// For a wrong attempt: {headline, detail}. detail is '' when nothing specific fits.
+function diagnose(q,v,good=grade(q,v)){
+  const bad=q.a.map((_,j)=>j).filter(j=>!good[j]),names=bad.map(j=>q.a[j].l).join(' and ');
+  if(!bad.length)throw new RangeError('diagnose needs a wrong answer');
+  const tolTxt=q.a.some(f=>f.u)?'±0.5°':'±0.001';
+  const m=matchMistake(q,v,good);
+  let detail=!m.exact&&bad.every(j=>Math.abs(v[j]-q.a[j].v)<=(q.a[j].u?2:.01))?`Your method looks right, but ${names} ${bad.length>1?'are':'is'} outside the ${tolTxt} tolerance. This is usually rounding: keep at least five decimals of the trig value and round only at the end.`:'';
+  if(!detail)detail=m.texts.length>1?'This matches more than one common mistake. '+m.texts.join(' Or: '):m.texts[0]||'';
+  if(!detail&&q.a.length===2&&near(v[0],q.a[1].v,q.a[0])&&near(v[1],q.a[0].v,q.a[1]))detail=`It looks like ${q.a[0].l} and ${q.a[1].l} are swapped.`;
+  if(!detail&&bad.every(j=>near(v[j],-q.a[j].v,q.a[j])))detail=`The number is right but the sign is flipped on ${names}. Think about which direction that is from zero.`;
+  return{headline:q.a.length>1&&bad.length<q.a.length?`Not quite. ${names} is off; the rest is right.`:'Not quite.',detail};
+}
+
+// Generator versions that a set code can name (decision D04).
+// A change that alters the output for any existing seed, level and topic mask
+// needs a new entry here, with the old builder kept so old links still work.
+// v1: the original text. v2: the same questions with readable negative numbers.
+// v3: v2 with two wording fixes from the hints review (see buildV3).
+
+
+// Writes a true minus on negative numbers, and parentheses around a negative that
+// follows an operator or has another negative subtracted from it:
+// 'Y-1.1500' to 'Y−1.1500', '-0.7750 − -1.3500' to '(−0.7750) − (−1.3500)'.
+// Operators are recognized by the space after them. Running it twice is harmless.
+const readableNegatives=t=>t
+  .replace(/(^|[^\d])-(?=\d)/g,'$1−')
+  .replace(/([−+×÷] )(−\d+(?:\.\d+)?)/g,'$1($2)')
+  .replace(/−\d+(?:\.\d+)?(?= − \(−)/g,'($&)');
+
+// Only the text changes: problem, answer display, hints and solution. Answer
+// values, grading, mistakes and drawing geometry are the v1 objects.
+const buildV2=(sd,opt)=>build(sd,opt).map(q=>({...q,p:readableNegatives(q.p),c:readableNegatives(q.c),h:q.h.map(readableNegatives),e:readableNegatives(q.e)}));
+
+// v3 wording fixes, applied to v2 text:
+// - A trig value that rounds to zero is written 0.00000, not −0.00000 (cos 270°).
+// - A hint that already explains the signs ("Now the signs: ...") drops the
+//   repeated "Check the signs: ..." sentence after it. The solution keeps it.
+const textV3=t=>t.replace(/−(0\.0+)(?!\d)/g,'$1');
+const hintV3=h=>textV3(/Now the signs: /.test(h)?h.replace(/ Check the signs: [^.]*\.$/,''):h);
+const buildV3=(sd,opt)=>buildV2(sd,opt).map(q=>({...q,p:textV3(q.p),c:textV3(q.c),h:q.h.map(hintV3),e:textV3(q.e)}));
+
+const GENERATOR_VERSION='v3';
+const BUILDERS=new Map([['v1',build],['v2',buildV2],['v3',buildV3]]);
+
+// Set links: '#set-<version>-<seed>-<level>-<topic mask>', e.g. '#set-v1-9088-1-ff'.
+// seed 1 to 9999, level 0 to 2, mask two hex digits (bit order as in TOPICS).
+// Links from the original page carry no version and always mean v1:
+// '#set-<seed>' (Standard, all topics) and '#set-<seed>-<level>-<mask>'.
+
+
+
+const LEGACY=/^#?set-(\d{1,4})(?:-([012])-([0-9a-f]{1,2}))?$/;
+const VERSIONED=/^#?set-(v\d+)-(.*)$/i;
+const BODY=/^([1-9]\d{0,3})-([012])-([0-9a-f]{1,2})$/i;
+const inRange=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi;
+const malformed=()=>({ok:false,reason:'malformed',message:'This is not a valid practice set link.'});
+
+function formatSetHash({seed,level=1,mask=ALL,version=GENERATOR_VERSION}){
+  if(!BUILDERS.has(version))throw new RangeError('Unknown generator version: '+version);
+  if(!inRange(seed,1,9999))throw new RangeError('Set number must be 1 to 9999');
+  if(!inRange(level,0,2))throw new RangeError('Level must be 0, 1 or 2');
+  if(!inRange(mask,1,ALL))throw new RangeError('Topic mask must be 1 to 255');
+  return `#set-${version}-${seed}-${level}-${mask.toString(16).padStart(2,'0')}`;
+}
+
+// Returns {ok:true,version,seed,level,mask,legacy} or {ok:false,reason,message}.
+// reason is 'malformed' or 'unknown-version'. Callers must show the message for
+// an unknown version; building a set with another version would change it.
+function parseSetHash(text){
+  const s=String(text).trim(),old=LEGACY.exec(s);
+  if(old){
+    const seed=+old[1];
+    if(!seed)return malformed();
+    // The original page treats an empty topic mask as all topics.
+    return{ok:true,version:'v1',seed,level:old[2]?+old[2]:1,mask:old[3]?parseInt(old[3],16)||ALL:ALL,legacy:true};
+  }
+  const m=VERSIONED.exec(s);
+  if(!m)return malformed();
+  const version=m[1].toLowerCase();
+  if(!BUILDERS.has(version))return{ok:false,reason:'unknown-version',version,message:`This link uses set version ${version}, which this copy of the app does not have. Update the app and try again.`};
+  const b=BODY.exec(m[2]),mask=b?parseInt(b[3],16):0;
+  return mask?{ok:true,version,seed:+b[1],level:+b[2],mask,legacy:false}:malformed();
+}
+
+;(()=>{
+/* Presentation layer only. Leave the generator's coordinate transforms intact. */
+let drawingSerial=0;
+function drawing(q,label,solved,large=false){
+ let markup=svg(q,label,solved);
+ if(markup.includes('ln arr')){
+  const id='direction-'+(++drawingSerial);
+  markup=markup.replace(/<svg[^>]*>/,tag=>tag+
+   '<defs><marker id="'+id+'" markerUnits="userSpaceOnUse" markerWidth="19" markerHeight="16" refX="18" refY="8" orient="auto"><path d="M1 1L15 8L1 15L5 8Z" fill="var(--gold)"/></marker></defs>')
+   .replaceAll('class="ln arr"','class="ln arr" marker-end="url(#'+id+')"');
+ }
+ // The answer is shown once, in the solution panel. Remove the floating duplicate.
+ markup=markup.replace(/<rect class="ansb"[^>]*\/><text[^>]*>[^<]*<\/text>/,'');
+ const size=large?20:17;
+ const occupied=[];
+ const avoid=(l,t,r,b)=>occupied.some(box=>l<box.r&&r>box.l&&t<box.b&&b>box.t);
+ // Reserve endpoint dots before fitting the labels.
+ for(const m of markup.matchAll(/<circle class="(?:pt|hollow)" cx="([^"]+)" cy="([^"]+)"/g)){
+  const x=+m[1],y=+m[2];occupied.push({l:x-5,r:x+5,t:y-5,b:y+5});
+ }
+ const leaders=[];
+ const textPattern=/<text class="([^"]+)" x="([^"]+)" y="([^"]+)" text-anchor="([^"]+)">([^<]*)<\/text>/g;
+ markup=markup.replace(textPattern,(tag,kind,x,y,anchor,content)=>{
+  if(solved&&kind.includes('unk'))return '';
+  const w=Math.min(380,Math.ceil(content.length*size*.61));
+  const origin=+x-(anchor==='middle'?w/2:anchor==='end'?w:0);
+  const left=Math.max(5,Math.min(395-w,origin)),base=Math.max(size+3,Math.min(272,+y));
+  let best=Infinity,l=left,b=base;
+  // Search symmetrically. Prefer a nearby vertical adjustment over a distant lane.
+  for(let dy=0;dy<=280&&dy<=best;dy+=5){
+   for(const yy of dy?[base-dy,base+dy]:[base]){
+    if(yy<size+3||yy>272)continue;
+    for(let dx=0;dx<=400&&Math.hypot(dx,dy)<best;dx+=6){
+     for(const xx of dx?[left-dx,left+dx]:[left]){
+      if(xx<5||xx+w>395||avoid(xx-3,yy-size,xx+w+3,yy+6))continue;
+      best=Math.hypot(dx,dy);l=xx;b=yy;break;
+     }
+    }
+   }
+  }
+  occupied.push({l:l-2,r:l+w+2,t:b-size,b:b+6});
+  const tx=Math.min(l+w,Math.max(l,+x)),ty=Math.min(b,Math.max(b-size,+y));
+  if(Math.hypot(tx-x,ty-y)>15)leaders.push('<path class="leader" d="M'+x+' '+y+'L'+tx+' '+ty+'"/>');
+  return '<text class="'+kind+'" x="'+l+'" y="'+b+'" textLength="'+w+'" lengthAdjust="spacingAndGlyphs" style="font-size:'+size+'px" text-anchor="start">'+content+'</text>';
+ });
+ return markup.replace(/<svg[^>]*>/,tag=>tag+leaders.join(''));
+}
+
+function solutionSteps(q){
+ const [work,sign]=q.e.split(' Check the signs: ');
+ let steps=[];
+ if(q.k==='wall'){
+  const [[bx,by],[cx,cy]]=q.path;
+  const run=Math.abs(cx-bx),angle=q.p.match(/at (\d+)°/)[1];
+  steps=[
+   ['Read the wall','C is on the vertical wall, so its X coordinate is fixed.','X = '+f3(cx)],
+   ['Find the horizontal run','Take the distance between the two X positions.','|'+f3(cx)+' − '+f3(bx)+'| = '+f3(run)],
+   ['Calculate the rise','The angle starts at the horizontal. Use tangent in degree mode.',f3(run)+' × tan('+angle+'°) ≈ '+f3(cy-by)],
+   ['Find the final Y','Start at B and add the upward movement. Keep the full rise until the end.',f3(by)+' + '+f3(cy-by)+' ≈ '+f3(cy)]
+  ];
+ }else{
+  const method={
+   bolt:['Locate the center','Measure the radius from the center. Use cosine for the horizontal offset and sine for the vertical offset.'],
+   chamfer:['Identify the reference edge',q.h[0]],
+   angle:['Identify the sides',q.h[0]],
+   polar:['Choose the reference direction',q.h[0]],
+   print:['Read the datum',q.h[0]],
+   inc:['Choose the starting point',q.t.includes('G91')?'Subtract the starting position from the endpoint on each axis.':'I and J measure the center from the arc start, along X and Y.'],
+   cutter:['Locate the tool center','Use one tool radius from the wall. Determine the side before choosing the sign.']
+  }[q.k]||['Read the drawing',q.h[0]];
+  steps.push([...method,'']);
+  for(const part of work.replace(/\.$/,'').split(/\.\s+|, so (?=[a-z]+ =)/)){
+   // Skip a last line that only repeats the final answer, unless it is the only place a value is shown.
+   const shown=work.replace(part,'');
+   if(part.endsWith(' = '+q.c)&&part.includes('(')&&part.split(' = ').length===2&&q.a.every(f=>f.u||new RegExp('= [−-]?'+Math.abs(f.v).toFixed(4)+'(?![\\d]|\\s*[−+×÷])').test(shown)))continue;
+   const key=part.split(' = ')[0];
+   const action=({'r':'Halve the diameter','θ':'Find the angle','ΔX':'Horizontal movement','ΔY':'Vertical movement','X':'Find X','Y':'Find Y','I':'Horizontal center offset','J':'Vertical center offset','Hole':'Combine the offsets','End':'Locate the endpoint','Drop per side':'Halve the diameter change','Distance':'Combine the two legs','Run':'Find the run','Rise':'Find the rise','C':'Combine X and Y'})[key];
+   const equation=part.includes(' = ')||part.includes('≈');
+   const why={
+    'r':'Use half the bolt circle diameter.',
+    'X offset':'Cosine gives the horizontal part of the radius.',
+    'Y offset':'Sine gives the vertical part of the radius.',
+    'Spacing':'Divide one full turn by the number of holes.',
+    'Distance':'Square the two changes, add them, then take the square root.',
+    'θ':'Use inverse tangent in degree mode.',
+    'Drop per side':'The change in diameter is shared by the two sides.',
+    'Tool radius':'Divide the cutter diameter by two.',
+    'I':'Subtract the starting X from the center X.',
+    'J':'Subtract the starting Y from the center Y.',
+    'C':q.t==='Angled cut from a midpoint'?'C is on the right edge, so its X is the part length. Its Y is the rise.':'',
+    'ΔX':q.k==='inc'?'End X minus start X gives the signed horizontal change.':'',
+    'ΔY':q.k==='inc'?'End Y minus start Y gives the signed vertical change.':''
+   }[key]||'';
+   let heading=action||(equation&&key.length<24?'Calculate '+key.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase()):part.startsWith('Block:')||part.startsWith('So G91')?'Read the block':'Apply the dimensions');
+   steps.push([heading,equation?why:part,equation?part.replace(/− -([\d.]+)/g,'− (−$1)'):'']);
+  }
+ }
+ if(sign)steps.push(['Check the signs',sign[0].toUpperCase()+sign.slice(1),'']);
+ return steps.map(([h,n,f])=>[h,readableNegatives(n),readableNegatives(f)]);
+}
+function solutionPanel(q){
+ const steps=solutionSteps(q);
+ return '<div class="worked"><div class="result"><small>FINAL ANSWER</small><strong>'+esc(q.c)+'</strong></div><h3>Step by step</h3><ol>'+
+ steps.map(([h,n,formula])=>'<li><b>'+esc(h)+'</b>'+(n?'<p>'+esc(n)+'</p>':'')+
+ (formula?'<div class="math">'+esc(formula).replaceAll(' = ','<wbr> = ')+'</div>':'')+'</li>').join('')+
+ '</ol></div>';
+}
+
+// Plays the tool move on the solved drawing while the X and Y readout counts, as in
+// the original project. The finished path stays on the drawing. The page calls this
+// when a practice answer is solved or revealed, and for Replay.
+// onDone runs once: when the move ends, is interrupted, or cannot play.
+function animateAnswer(svgElement, q, onDone = () => {}) {
+  const noop = () => {};
+  const skip = () => { onDone(); return noop; };
+  if (!svgElement) return skip();
+  svgElement._stopAnswerMotion?.();
+  if (!q || typeof document.createElementNS !== 'function') return skip();
+  svgElement.querySelector('[data-answer-motion]')?.remove();
+  // Timing, positions and readout text come from src/drawing/toolpath.mjs.
+  const frame = fit(q.b);
+  const move = planToolpath(q.path, ([x,y]) => [frame.ox + frame.s*x, frame.oy - frame.s*y]);
+  if (!move) return skip();
+  const {duration, start} = move;
+  const readout = document.getElementById('motionReadout');
+
+  const effects = [];
+  let raf, started, stopped = false;
+  const make = (tag, attrs, parent) => {
+    const item = document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for (const [key,value] of Object.entries(attrs)) item.setAttribute(key,value);
+    parent.appendChild(item);
+    return item;
+  };
+  const green = 'var(--ok, #80e3b6)';
+  const layer = make('g',{'data-answer-motion':'','aria-hidden':'true','pointer-events':'none'},svgElement);
+  const trace = make('polyline',{fill:'none',stroke:green,
+    'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'},layer);
+  make('circle',{r:3.5,cx:start[0],cy:start[1],fill:'#0c141c',stroke:green,'stroke-width':2},layer);
+  const cursor = make('g',{},layer);
+  make('circle',{r:7,fill:green,'fill-opacity':0.25,stroke:green,'stroke-width':2},cursor);
+  make('circle',{r:1.8,fill:green},cursor);
+
+  function render(t) {
+    const at = move.at(t);
+    trace.setAttribute('points',at.trail.join(' '));
+    cursor.setAttribute('transform','translate('+at.pixel.join(' ')+')');
+    if (!readout) return;
+    readout.className = at.done ? 'done' : '';
+    readout.innerHTML = '<span>X <b>'+at.x+'</b></span><span>Y <b>'+at.y+'</b></span><span>'+
+      at.block+'</span><i>'+(at.done ? 'Done' : 'Cutting')+'</i>';
+  }
+
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  // Ends on the finished drawing, whether the move completed or was interrupted.
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    if (raf != null) cancelAnimationFrame(raf);
+    reduced?.removeEventListener?.('change',stop);
+    for (const effect of effects) effect.cancel();
+    render(1);
+    delete svgElement._stopAnswerMotion;
+    onDone();
+  }
+  if (reduced?.matches || typeof requestAnimationFrame !== 'function') {
+    stop();
+    return noop;
+  }
+
+  // Animate the original solution polygon in order, tracing run and rise
+  // before filling the face. Animation effects never change saved SVG markup.
+  function reveal() {
+    for (const face of svgElement.querySelectorAll('.tri')) {
+      if (!face.animate || !face.getTotalLength) continue;
+      const len = face.getTotalLength();
+      if (!(len > 0)) continue;
+      effects.push(face.animate([
+        {strokeDasharray:String(len),strokeDashoffset:String(len),fillOpacity:0},
+        {strokeDasharray:String(len),strokeDashoffset:'0',fillOpacity:0,offset:0.78},
+        {strokeDasharray:String(len),strokeDashoffset:'0',fillOpacity:1}
+      ], {duration:duration*0.86,easing:'ease-in-out',fill:'backwards'}));
+    }
+    for (const label of svgElement.querySelectorAll('.sol, .ansb, .tri ~ .ang, .tri ~ .arc')) {
+      if (label.animate) effects.push(label.animate([{opacity:0},{opacity:1}],
+        {delay:duration*0.78,duration:280,fill:'backwards'}));
+    }
+  }
+  function tick(now) {
+    if (stopped) return;
+    if (svgElement.isConnected === false || reduced?.matches) return stop();
+    started ??= now;
+    const elapsed = now-started;
+    if (elapsed >= duration) return stop();
+    render(elapsed/duration);
+    raf = requestAnimationFrame(tick);
+  }
+  svgElement._stopAnswerMotion = stop;
+  reduced?.addEventListener?.('change',stop);
+  try {
+    reveal();
+    render(0);
+    raf = requestAnimationFrame(tick);
+  } catch {
+    stop();
+  }
+  return stop;
+}
+
+const el=id=>document.getElementById(id),page=el('page'),nav=document.querySelector('nav');
+const pages=['Home','Practice','Exam mode','Blueprint lab','Study center','Performance','Settings'];
+const icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M4 4H20V20H4ZM8 12L11 15L17 8','M12 6A8 8 0 1 0 12.01 6M9 2H15M12 10V15L16 17','M3 3V21H21M6 17L17 6V17Z','M12 6Q7 2 2 5V19Q7 16 12 20Q17 16 22 19V5Q17 2 12 6V20','M4 19V12M12 19V5M20 19V9','M3 6H21M3 12H21M3 18H21M8 3V9M16 9V15M10 15V21'];
+const levels=['Basics','Standard','Harder'],key='cnc.lab.dashboard.v1';
+const blank=()=>({practice:null,exam:null,history:[],large:false});
+let db=blank(),view=0,qs=[],active=null;
+let stopMotion=()=>{},recovery='',canPersist=true,saved=false;
+function usable(s){
+ return s && BUILDERS.has(s.version??'v1') && Number.isInteger(s.seed)&&s.seed>=1&&s.seed<=9999 &&
+  [0,1,2].includes(s.level)&&Number.isInteger(s.mask)&&s.mask>0&&s.mask<=255&&Number.isInteger(s.index)&&s.index>=0&&s.index<10&&
+  typeof s.exam==='boolean'&&(!s.exam||Number.isFinite(s.end))&&Array.isArray(s.rows)&&s.rows.length===10&&
+  s.rows.every(r=>r&&Array.isArray(r.raw)&&r.raw.every(v=>v===null||typeof v==='string')&&Number.isInteger(r.tries)&&r.tries>=0);
+}
+function loadProgress(){
+ let raw;
+ try{raw=localStorage.getItem(key)}catch{canPersist=false;return}
+ if(!raw)return;
+ try{
+  const d=JSON.parse(raw);
+  if(!d||!Array.isArray(d.history))throw Error();
+  db.large=!!d.large;db.history=d.history.filter(usable);
+  if(usable(d.practice)&&!d.practice.exam)db.practice=d.practice;
+  if(usable(d.exam)&&d.exam.exam)db.exam=d.exam;
+  // Legacy records predate version tags. Keep rendering, sharing and resuming in sync.
+  for(const set of [db.practice,db.exam,...db.history])if(set)set.version??='v1';
+  if(db.history.length===d.history.length&&(!d.practice||db.practice)&&(!d.exam||db.exam))return;
+ }catch{}
+ recovery='Some saved work is damaged or needs an unavailable generator version. It was not converted.';
+ try{localStorage.setItem(key+'.recovery.'+Date.now(),raw);recovery+=' A backup was kept on this device.'}
+ catch{canPersist=false;recovery+=' The original was kept untouched. New work is session only.'}
+}
+loadProgress();
+function save(){
+ try{if(!canPersist)throw Error();localStorage.setItem(key,JSON.stringify(db));saved=true;el('storage').textContent='Saved on this device'}
+ catch{saved=false;el('storage').textContent='Session only';if(el('saveInfo'))el('saveInfo').textContent='Saving unavailable. Keep this tab open.'}
+}
+// Clearing also removes the backups kept after damaged saves.
+function clearProgress(){
+ try{Object.keys(localStorage).filter(k=>k===key||k.startsWith(key+'.recovery.')).forEach(k=>localStorage.removeItem(k))}catch{}
+ db=blank();recovery='';canPersist=true;
+ document.body.classList.remove('large');save();tick();go(0);
+}
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const btn=(label,id,c='')=>'<button type="button" class="'+c+'" data-act="'+id+'">'+label+'</button>';
+const title=(tag,h)=>'<div class="tag">'+tag+'</div><h1>'+h+'</h1>';
+const record=()=>({raw:[],tries:0,help:false,first:false,done:false,hints:0,reveal:false});
+const setOf=s=>BUILDERS.get(s.version||'v1')(s.seed,{lv:s.level,mask:s.mask});
+const count=s=>s.rows.filter(r=>r.done).length;
+const name=s=>levels[s.level]+' · Set '+s.seed+' · '+(s.mask===255?'Mixed topics':TOPICS.filter((t,i)=>s.mask&(1<<i)).map(t=>t[1]).join(' + '));
+const accuracy=(hits,n)=>n?Math.round(100*hits/n)+'%':'—';
+const stats=items=>'<div class="stats">'+items.map(([label,value])=>'<div class="card stat"><small>'+label+'</small><b>'+value+'</b></div>').join('')+'</div>';
+function totals(){
+ const all=db.history.concat(db.practice?[db.practice]:[]);
+ const rows=all.flatMap(s=>s.rows.filter(r=>s.exam||r.tries||r.reveal));
+ return stats([['Questions scored',rows.length],['First try · unaided',accuracy(rows.filter(r=>r.first).length,rows.length)],['Finished sets',db.history.length]]);
+}
+function home(){
+ const s=db.practice||{seed:9088,level:1,mask:255,index:0,version:GENERATOR_VERSION};
+ const q=setOf(s)[s.index];
+ const cards=[['Blueprint lab','Trace the same move in G90 and G91.',3],['Exam mode','Ten questions against the clock.',2],['Study center','Review formulas and coordinate rules.',4]];
+ page.innerHTML=title('Training dashboard','Practice overview')+
+ (recovery?'<div role="alert" class="notice bad">'+esc(recovery)+'</div>':'')+
+ '<section class="card hero"><div><div class="eyebrow">'+(db.practice?'In progress':'Quick start')+' &nbsp; / &nbsp; '+(s.index+1)+' of 10</div><h2>'+esc(q.t)+'</h2><p>'+name(s)+'</p><div class="flex">'+btn(db.practice?'Resume practice →':'Start practice →','resume','primary')+btn('Choose set','go1')+'</div></div><figure>'+drawing(q,'Current exercise',false,db.large)+'</figure></section>'+
+ (db.exam?'<div class="card between"><b>Exam in progress</b>'+btn('Resume exam','continueExam')+'</div>':'')+totals()+
+ '<h2>Training tools</h2><div class="tiles">'+cards.map(([h,p,n])=>'<button class="tile" data-act="go'+n+'"><strong>'+h+' <span>↗</span></strong><small>'+p+'</small></button>').join('')+'</div><small id="saveInfo">'+el('storage').textContent+'</small>';
+}
+function setup(exam){
+ const s=exam?db.exam:db.practice;
+ if(exam&&s)return play(s);
+ const options=(a,i)=>a.map((t,k)=>'<option value="'+k+'" '+(k===i?'selected':'')+'>'+t+'</option>').join('');
+ page.innerHTML=title('Set configuration',exam?'Exam mode':'Practice')+'<div class="grid"><form class="card fields" id="setup"><label>Set number · 1–9999<input id="seed" type="number" min="1" max="9999" required value="'+(s?.seed||9088)+'"></label><label>Difficulty<select id="level">'+options(levels,s?.level??1)+'</select></label><label>Topic<select id="topic">'+options(['Mixed topics',...TOPICS.map(a=>a[1])],s&&s.mask!==255?1+Math.log2(s.mask):0)+'</select></label>'+
+ (exam?'<label>Time limit<select id="minutes"><option value="10">10 minutes</option><option value="20" selected>20 minutes</option><option value="30">30 minutes</option></select></label>':'')+
+ '<div class="flex"><button class="primary">Start '+(exam?'exam':'practice')+' →</button>'+btn('Random set','random')+'</div></form><div class="card"><h2>10 questions</h2><p>'+(exam?'One submission per question. The timer keeps running when you leave this screen. Unanswered questions count as missed. Review solutions after the exam.':'Get feedback immediately. Hints and retries are tracked separately from unaided first attempts. A focused topic may use questions from another level when unavailable.')+'</p>'+(s?btn('Resume set '+s.seed,'resume'):'')+'</div></div>';
+ if(!exam){
+  page.insertAdjacentHTML('beforeend','<form id="openSet" class="card fields"><label>Open a practice code<input id="code" required maxlength="120" placeholder="#set-v1-9088-1-ff" autocomplete="off"></label><button>Open set</button><div id="issue" role="alert"></div></form>');
+  el('openSet').onsubmit=e=>{e.preventDefault();openCode(el('code').value.trim())};
+ }
+ el('setup').onsubmit=e=>{
+  e.preventDefault();const seed=+el('seed').value,level=+el('level').value,t=+el('topic').value,mask=t?2**(t-1):255;
+  const begin=()=>start(seed,level,mask,exam?+el('minutes').value:0);
+  if(s&&s.seed===seed&&s.level===level&&s.mask===mask)return play(s);
+  if(s)ask('Replace current practice?','This clears the unfinished set. Completed sets stay in Performance.',begin);else begin();
+ };
+}
+function start(seed,level,mask,minutes=0,version=GENERATOR_VERSION){
+ const s={seed,level,mask,version,index:0,exam:!!minutes,end:minutes?Date.now()+minutes*60000:0,rows:Array.from({length:10},record)};
+ db[minutes?'exam':'practice']=s;save();go(minutes?2:1,s);tick();
+}
+function openCode(text){
+ const c=parseSetHash(text.includes('#')?text.slice(text.indexOf('#')):text);
+ if(!c.ok){go(1);el('code').value=text;el('issue').textContent=c.message;el('code').focus();return}
+ const p=db.practice;
+ if(p&&p.seed===c.seed&&p.level===c.level&&p.mask===c.mask&&p.version===c.version)return go(1,p);
+ const begin=()=>start(c.seed,c.level,c.mask,0,c.version);
+ if(p)ask('Open another set?','This replaces your unfinished practice. Completed results stay saved.',begin);else begin();
+}
+// Says what to change in an entry that is not a plain number. It quotes only what was typed.
+function entryHelp(text,label,others){
+ const t=text.trim().replace(/[−–]/g,'-');
+ if(!t)return 'Enter a number for '+label+'.';
+ if(/^[-+]?\d+(?:[ -]\d+)?\s*\/\s*\d+\D*$/.test(t))return 'Type '+label+' as a decimal, not a fraction.';
+ const numbers=t.replace(/,/g,'.').match(/[-+]?(?:\d+(?:\.\d*)?|\.\d+)/g)||[];
+ if(numbers.length!==1||/[-+]\s*[-+]/.test(t))return 'Type one number for '+label+', with digits, a decimal point and a minus sign if needed.';
+ const only=' Type only the number: '+numbers[0],letter=t.match(/^[a-z]/i)?.[0].toUpperCase();
+ if(letter&&letter!==label&&others.includes(letter))return 'This box is for '+label+', but you typed '+letter+'.';
+ if(letter)return 'Leave out the letter '+letter+'.'+only;
+ if(/["″”“]|''|\bin(?:ch(?:es)?)?\b|\din/i.test(t))return 'Leave out the inch mark.'+only;
+ if(/°|deg/i.test(t))return 'Leave out the degree mark.'+only;
+ return 'Leave out everything except the number.'+only;
+}
+// Hints build up as numbered steps. Earlier ones stay in view.
+const hintSteps=(q,n)=>'<ol class="hints">'+q.h.slice(0,n).map(h=>'<li><p>'+esc(h)+'</p></li>').join('')+'</ol>';
+const hintLabel=(q,n)=>!n?'Hint':'Next hint ('+(n+1)+' of '+q.h.length+')';
+function play(s){
+ stopMotion();active=s;qs=setOf(s);
+ const i=s.index,r=s.rows[i],q=qs[i],locked=r.done;
+ // A damaged saved hint number becomes the nearest usable one.
+ r.hints=Math.max(0,Math.min(q.h.length,Math.trunc(r.hints)||0));
+ const track=s.rows.map((v,j)=>'<button data-act="q'+j+'" aria-pressed="'+(i===j)+'" aria-label="Question '+(j+1)+(v.reveal?' revealed':v.done?' completed':'')+'" class="'+(v.done?(s.exam?'submitted':v.reveal?'revealed':'pass'):'')+'">'+(j+1)+(v.done?(s.exam?' •':v.reveal?' ◇':' ✓'):'')+'</button>').join('');
+ page.innerHTML=title(name(s),q.t)+'<div class="track">'+track+'</div><div class="grid"><div class="card drawing-card"><div class="between"><h3>Drawing · '+(i+1)+' / 10</h3>'+'<div class="flex">'+(!s.exam&&locked&&q.path?.length>1?btn('↻ Replay','replay','replay'):'')+btn('Expand','expand')+'</div></div><div class="plot" id="plot">'+drawing(q,'Exercise '+(i+1),!s.exam&&locked,db.large)+'</div><div id="motionReadout" aria-hidden="true"></div></div><form class="card" id="answer"><p>'+esc(q.p)+'</p>'+
+ (locked&&!s.exam?'':
+ q.a.map((f,k)=>'<div class="axis"><label>'+esc(f.l)+'<input type="text" autocomplete="off" maxlength="24" required '+(f.n?'':'inputmode="decimal" ')+(locked?'readonly ':'')+'value="'+esc(r.raw[k]??'')+'"></label>'+(locked?'':btn('±','sign'+k))+'</div>').join('')+
+ '<small>'+(q.a.some(f=>f.u)?'Degrees · ±0.5°':'Inches · 4 decimal places · ±0.001 in')+'</small>')+
+ (!locked?'<button class="wide primary">'+(s.exam?'Submit answer':'Check answer')+'</button>':btn(count(s)===10?'View results':'Next unanswered →','next','wide primary'))+
+ '<div role="status" id="feedback" class="notice"></div><div id="help" role="status"></div>'+
+ (!s.exam&&!locked?'<div class="flex">'+(r.hints<q.h.length?btn(hintLabel(q,r.hints),'hint'):'<button type="button" disabled>All hints shown</button>')+btn('Reveal solution','reveal')+'</div>':'')+'</form></div><div class="between">'+btn('Home','go0')+(s.exam?btn('End exam','finish'):btn('Practice setup','go1'))+'</div>';
+ if(!s.exam){
+  page.insertAdjacentHTML('beforeend','<div class="flex wide"><input id="setCode" aria-label="Set code" readonly value="'+formatSetHash(s)+'">'+btn('Copy code','copy')+'<small role="status" id="copied"></small></div>');
+ }
+ const fields=[...el('answer').querySelectorAll('input')];
+ fields.forEach((input,k)=>{
+  input.oninput=()=>{r.raw[k]=input.value;input.removeAttribute('aria-invalid');r.message='';el('feedback').textContent='';save()};
+  const sign=page.querySelector('[data-act=sign'+k+']');
+  if(sign){sign.setAttribute('aria-label','Change '+q.a[k].l+' sign');sign.onclick=()=>{input.value=input.value.trim();input.value=/^[-−]/.test(input.value)?input.value.slice(1):'-'+input.value.replace(/^\+/,'');input.oninput();input.focus()} }
+ });
+ const feedback=el('feedback');
+ feedback.textContent=locked?(s.exam?'Answer recorded.':(r.reveal?'Solution viewed. ':'Correct. ')+(r.reveal?'':r.first?'First try.':r.help?'Assisted.':'After retry.')):r.message||'';
+ if(!s.exam&&locked)el('help').innerHTML=solutionPanel(q);
+ else if(r.hints)el('help').innerHTML=hintSteps(q,r.hints);
+ el('answer').onsubmit=e=>{
+  e.preventDefault();if(locked)return;
+  if(s.exam&&Date.now()>=s.end)return finish(s);
+  const raw=fields.map(f=>f.value.trim().replace(/−/g,'-').replace(',','.'));
+  const invalid=raw.findIndex(v=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v));
+  if(invalid>=0){feedback.textContent=entryHelp(fields[invalid].value,q.a[invalid].l,q.a.map(f=>f.l));fields.forEach((f,k)=>f.setAttribute('aria-invalid',k===invalid));fields[invalid].focus();return}
+  const v=raw.map(parseNumber),good=grade(q,v),ok=good.every(Boolean);
+  r.raw=fields.map(f=>f.value);r.tries++;r.correct=ok;r.first=ok&&r.tries===1&&!r.help;
+  if(ok||s.exam){
+   r.done=true;save();
+   if(s.exam)return count(s)===10?finish(s):next();
+   completePractice(s);
+  }else{
+   const d=diagnose(q,v,good);feedback.textContent=r.message=d.headline+' '+d.detail;
+   fields.forEach((f,k)=>f.setAttribute('aria-invalid',!good[k]));save();
+  }
+ };
+}
+// The move plays first. On a fresh solution the worked steps wait until it ends.
+function replay(q,fresh){
+ stopMotion();
+ const help=el('help');
+ (page.querySelector('.drawing-card')||el('plot')).scrollIntoView?.({block:'nearest'});
+ if(fresh)help.hidden=true;
+ stopMotion=animateAnswer(el('plot').querySelector('svg.dw'),q,()=>{help.hidden=false});
+}
+function completePractice(s){
+ if(count(s)===10){
+  db.practice=null;db.history.unshift(s);save();
+ }
+ play(s);
+ page.querySelector('[data-act=next]').focus({preventScroll:true});
+ replay(qs[s.index],true);
+}
+function next(){
+ if(count(active)===10)return go(5);
+ const i=active.rows.findIndex((r,j)=>j>active.index&&!r.done);
+ active.index=i>=0?i:active.rows.findIndex(r=>!r.done);
+ if(active.index<0)return finish(active);
+ save();play(active);page.focus();
+}
+function finish(s){
+ if(db[s.exam?'exam':'practice']!==s)return;
+ db[s.exam?'exam':'practice']=null;s.index=0;db.history.unshift(s);save();if(s.exam)el('timer').hidden=true;go(5);page.querySelector('details').open=true;
+}
+function performanceView(){
+ page.innerHTML=title('Local history','Performance')+totals()+'<h2>Completed sets</h2>'+
+ (db.history.length?db.history.map((s,i)=>'<details class="card"><summary>'+name(s)+' · '+(s.exam?'Exam':'Practice')+' · '+s.rows.filter(r=>r.first).length+'/10 unaided first try</summary><div id="review'+i+'"></div></details>').join(''):'<p>Finish a set to review answers and solutions here.</p>'+btn('Start practicing','go1'));
+ page.querySelectorAll('details').forEach((d,i)=>d.ontoggle=()=>{
+  if(!d.open)return;const s=db.history[i];
+  el('review'+i).innerHTML='<p>'+s.rows.filter(r=>r.correct).length+' of 10 correct'+(s.exam?'':' including retries')+'</p>'+setOf(s).map((q,k)=>{const r=s.rows[k];return '<h3>'+(k+1)+' · '+(r.reveal?'Revealed':!r.tries?'Unanswered':r.first?'First try':r.correct?(r.help?'Assisted':'Retry'):'Missed')+'</h3><p>'+esc(q.p)+'</p>Your entry: '+esc(r.raw.join(', ')||'—')+'<details class="review-work"><summary>View worked solution</summary>'+drawing(q,'Question '+(k+1),true,db.large)+solutionPanel(q)+'</details>'}).join('');
+ });
+}
+function study(){
+ const lessons=[
+ ['G90 and G91','Absolute coordinates give a position relative to work zero. Incremental coordinates give a change from the current point. Subtract the starting coordinate from the ending coordinate on each axis.'],
+ ['Angled walls','For an angle measured from horizontal, rise = horizontal distance × tan(angle). Add the signed rise to the starting Y. Use degree mode.'],
+ ['Bolt circles','Radius = diameter ÷ 2. Measure the angle counterclockwise from +X. Add radius × cos(angle) to the center X and radius × sin(angle) to the center Y.'],
+ ['Right triangles','Sine = opposite ÷ hypotenuse. Cosine = adjacent ÷ hypotenuse. Tangent = opposite ÷ adjacent.'],
+ ['Taper angle','For a taper measured per side, divide half the diameter difference by axial length, then take the inverse tangent.'],
+ ['Inch conversions','Divide the numerator by the denominator. Multiply inches by 25.4 to get millimeters. For example, 9/16 in = 0.5625 in = 14.2875 mm.']
+ ];
+ page.innerHTML=title('Quick reference','Study center')+lessons.map(([h,t])=>'<details class="card"><summary>'+h+'</summary><p>'+t+'</p></details>').join('')+btn('Open blueprint lab','go3');
+}
+function settings(){
+ page.innerHTML=title('Workspace','Settings')+'<div class="card fields"><h2>Display and saved work</h2><label><span><input style="width:auto;min-height:0" id="large" type="checkbox" '+(db.large?'checked':'')+'> Larger reading text</span></label><p>'+el('storage').textContent+'. Practice and exam history stay in this browser. Moving the file or clearing browser data may remove access. Blueprint lab is a separate session.</p>'+btn('Clear local progress','clear')+'</div>';
+ el('large').onchange=e=>{db.large=e.target.checked;document.body.classList.toggle('large',db.large);save()};
+}
+function ask(h,p,fn){
+ el('ask').textContent=h;el('why').textContent=p;
+ el('cancel').onclick=()=>el('confirm').close();
+ el('yes').onclick=()=>{el('confirm').close();fn()};
+ el('confirm').showModal();el('cancel').focus();
+}
+function go(n,s=null){
+ stopMotion();view=n;active=null;
+ nav.querySelectorAll('button').forEach((b,i)=>{if(i===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ el('blueprint').hidden=n!==3;
+ if(s)play(s);else [home,()=>setup(false),()=>setup(true),()=>page.innerHTML='',study,performanceView,settings][n]();
+ document.title=pages[n]+' · CNC Practice Lab';
+ if(n!==3)page.focus();else el('lab').focus();
+ window.scrollTo(0,0);
+}
+function tick(){
+ const s=db.exam;el('timer').hidden=!s;
+ if(!s)return;
+ const left=Math.ceil((s.end-Date.now())/1000);
+ if(left<=0){document.querySelectorAll('dialog[open]').forEach(d=>d.close());el('timer').hidden=true;return finish(s)}
+ el('timer').textContent='Exam '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+el('timer').onclick=()=>go(2);
+nav.innerHTML=pages.map((t,i)=>btn('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'+t,'go'+i)).join('');
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+ if(a.startsWith('go'))return go(+a.slice(2));
+ if(a==='clear')return ask('Clear practice history?','All saved results, current practice, any active exam and any recovery backups will be lost on this device.',clearProgress);
+ if(a==='resume')return db.practice?go(1,db.practice):start(9088,1,255);
+ if(a==='continueExam')return go(2);
+ if(a==='random'){el('seed').value=1+Math.floor(Math.random()*9999);return}
+ if(!active)return;
+ const s=active,q=qs[s.index],r=s.rows[s.index];
+ if(a==='copy'){
+  const input=el('setCode'),label=el('copied');input.select();
+  const fallback=()=>{label.textContent='Code selected. Use Copy on your device.'};
+  if(navigator.clipboard)navigator.clipboard.writeText(input.value).then(()=>label.textContent='Copied',fallback);else fallback();
+  return;
+ }
+ if(a==='replay'&&r.done&&!s.exam)return replay(q);
+ if(a==='expand'){
+  stopMotion();
+  const d=el('wideView');el('zoomView').innerHTML=drawing(q,'Expanded drawing',r.done&&!s.exam,db.large);el('zoomView').style.width='100%';d.showModal();return;
+ }
+ if(a==='finish')return ask('Submit exam?','Unanswered questions will count as missed.',()=>finish(s));
+ if(a==='next')return next();
+ if(/^q\d+$/.test(a)){s.index=+a.slice(1);save();play(s);page.focus();return}
+ if(s.exam||r.done)return;
+ if(a==='hint'){
+  r.help=true;r.hints=Math.min(r.hints+1,q.h.length);save();
+  el('help').innerHTML=hintSteps(q,r.hints);
+  const button=page.querySelector('[data-act=hint]'),more=r.hints<q.h.length;
+  button.textContent=more?hintLabel(q,r.hints):'All hints shown';button.disabled=!more;
+  button.scrollIntoView?.({block:'nearest'});
+ }
+ if(a==='reveal')ask('View the solution?','This question will be marked as revealed, with no first-try credit.',()=>{r.help=r.reveal=r.done=true;save();completePractice(s)});
+});
+el('zoomButton').onclick=()=>{el('zoomView').style.width=el('zoomView').style.width==='100%'?'200%':'100%'};
+el('exitView').onclick=()=>el('wideView').close();
+document.body.classList.toggle('large',!!db.large);save();go(0);tick();setInterval(tick,1000);
+document.addEventListener('visibilitychange',tick);
+
+// A set link is used once, then leaves the address. Otherwise a refresh would open it
+// again over newer work. If saving fails it stays, so a refresh can reopen it.
+function followHash(){
+ const code=location.hash;
+ if(!code.startsWith('#set-'))return;
+ openCode(code);
+ if(saved)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+window.addEventListener('hashchange',followHash);followHash();
+
+})();</script></html>
