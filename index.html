@@ -65,7 +65,7 @@ body.large{font-size:19px}body.large .dw text{font-size:14px}body.large small{fo
 .worked li:before,.hints li:before{content:counter(step);position:absolute;left:0;top:0;background:#17333f;border:1px solid #325464;color:var(--blue);font:600 14px/26px var(--mono);text-align:center;width:26px;border-radius:50%}
 .worked li:not(:last-child):after,.hints li:not(:last-child):after{content:"";position:absolute;left:13px;top:33px;bottom:5px;width:1px;background:#34505d}
 .worked li p{color:#bdcbd6;margin:6px 0 0;font-size:.95em}
-.hints li p{color:#bdcbd6;margin:0;padding-top:2px}.hints li:last-child p{color:var(--ink)}button:disabled{opacity:.6;cursor:default}
+.hints li p{color:#bdcbd6;margin:0;padding-top:2px}.hints li:last-child p{color:var(--ink)}button:disabled,button[aria-disabled=true]{opacity:.6;cursor:default}
 .math{background:#0b1219;color:#ffcb8b;font:16px/1.6 var(--mono);padding:9px 12px;margin-top:8px;border-radius:5px;overflow-wrap:anywhere}
 .review-work{margin:10px 0 18px;border-bottom:1px solid var(--line);padding-bottom:14px}
 .review-work summary{color:var(--blue)}
@@ -85,7 +85,7 @@ body.large{font-size:19px}body.large .dw text{font-size:14px}body.large small{fo
 <header><div class="logo"><svg width="35" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="none" stroke="#ffb354" stroke-width="4" d="M34 12 20 4 6 12v16l14 8 14-8M6 12l14 8 14-8M20 20v16"/></svg><b>CNC</b> Practice Lab</div><span id="storage"></span><button id="timer" hidden></button></header>
 <div class="shell"><nav aria-label="Workspace"></nav><main id="page" tabindex="-1"></main></div>
 <div id="blueprint" hidden><iframe id="lab" title="G90 and G91 drawing lab" src="lab.html"></iframe></div>
-<dialog id="confirm"><h2 id="ask"></h2><p id="why"></p><div class="flex"><button id="cancel">Cancel</button><button class="primary" id="yes">Continue</button></div></dialog>
+<dialog id="confirm" aria-labelledby="ask" aria-describedby="why"><h2 id="ask"></h2><p id="why"></p><div class="flex"><button id="cancel">Cancel</button><button class="primary" id="yes">Continue</button></div></dialog>
 <dialog id="wideView" aria-label="Expanded drawing"><div class="between"><button id="zoomButton">Toggle zoom</button><button id="exitView">Close</button></div><div style="overflow:auto;max-height:72dvh"><div id="zoomView"></div></div></dialog><noscript>Enable JavaScript to use this local practice lab.</noscript>
 <script>'use strict';
 // Degree trig and number formatting, copied verbatim from the 2026-12-19 export.
@@ -786,10 +786,11 @@ function drawing(q,label,solved,large=false){
  for(const m of markup.matchAll(/<circle class="(?:pt|hollow)" cx="([^"]+)" cy="([^"]+)"/g)){
   const x=+m[1],y=+m[2];occupied.push({l:x-5,r:x+5,t:y-5,b:y+5});
  }
- const leaders=[];
+ const leaders=[],spoken=[];
  const textPattern=/<text class="([^"]+)" x="([^"]+)" y="([^"]+)" text-anchor="([^"]+)">([^<]*)<\/text>/g;
  markup=markup.replace(textPattern,(tag,kind,x,y,anchor,content)=>{
   if(solved&&kind.includes('unk'))return '';
+  spoken.push(content);
   const w=Math.min(380,Math.ceil(content.length*size*.61));
   const origin=+x-(anchor==='middle'?w/2:anchor==='end'?w:0);
   const left=Math.max(5,Math.min(395-w,origin)),base=Math.max(size+3,Math.min(272,+y));
@@ -811,7 +812,9 @@ function drawing(q,label,solved,large=false){
   if(Math.hypot(tx-x,ty-y)>15)leaders.push('<path class="leader" d="M'+x+' '+y+'L'+tx+' '+ty+'"/>');
   return '<text class="'+kind+'" x="'+l+'" y="'+b+'" textLength="'+w+'" lengthAdjust="spacingAndGlyphs" style="font-size:'+size+'px" text-anchor="start">'+content+'</text>';
  });
- return markup.replace(/<svg[^>]*>/,tag=>tag+leaders.join(''));
+ // Screen readers get the visible labels as part of the drawing's name.
+ const name=label+(spoken.length?'. Labels: '+spoken.join(', '):'');
+ return markup.replace(/<svg[^>]*>/,tag=>tag.replace(/aria-label="[^"]*"/,()=>'aria-label="'+name.replaceAll('"','&quot;')+'"')+leaders.join(''));
 }
 
 function solutionSteps(q){
@@ -1145,7 +1148,9 @@ function completePractice(s){
   db.practice=null;db.history.unshift(s);save();
  }
  play(s);
- page.querySelector('[data-act=next]').focus({preventScroll:true});
+ // The button takes the focus, so it also carries the result for screen readers.
+ const button=page.querySelector('[data-act=next]');
+ button.setAttribute('aria-describedby','feedback');button.focus({preventScroll:true});
  replay(qs[s.index],true);
 }
 function next(){
@@ -1234,7 +1239,8 @@ document.addEventListener('click',e=>{
   r.help=true;r.hints=Math.min(r.hints+1,q.h.length);save();
   el('help').innerHTML=hintSteps(q,r.hints);
   const button=page.querySelector('[data-act=hint]'),more=r.hints<q.h.length;
-  button.textContent=more?hintLabel(q,r.hints):'All hints shown';button.disabled=!more;
+  // Not disabled: that would drop the keyboard focus.
+  button.textContent=more?hintLabel(q,r.hints):'All hints shown';if(!more)button.setAttribute('aria-disabled','true');
   button.scrollIntoView?.({block:'nearest'});
  }
  if(a==='reveal')ask('View the solution?','This question will be marked as revealed, with no first-try credit.',()=>{r.help=r.reveal=r.done=true;save();completePractice(s)});
@@ -1243,6 +1249,17 @@ el('zoomButton').onclick=()=>{el('zoomView').style.width=el('zoomView').style.wi
 el('exitView').onclick=()=>el('wideView').close();
 document.body.classList.toggle('large',!!db.large);save();go(0);tick();setInterval(tick,1000);
 document.addEventListener('visibilitychange',tick);
+// Another tab saved: show its work here too, so this older copy cannot overwrite it.
+window.addEventListener('storage',e=>{
+ if(e.key!==key||!e.newValue||!canPersist)return;
+ const exam=active?.exam,playing=!!active;
+ db=blank();loadProgress();
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ document.body.classList.toggle('large',!!db.large);
+ const s=playing&&(exam?db.exam:db.practice);
+ if(view!==3)go(playing&&!s?0:view,s||null);
+ tick();
+});
 
 // A set link is used once, then leaves the address. Otherwise a refresh would open it
 // again over newer work. If saving fails it stays, so a refresh can reopen it.
