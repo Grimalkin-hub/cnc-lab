@@ -74,7 +74,6 @@ body.large{font-size:19px}body.large .dw text{font-size:14px}body.large small{fo
 @media(max-width:800px){
  .drawing-card{padding:10px 4px}.drawing-card .between{padding:0 6px;gap:5px}
  .drawing-card button{padding:9px 10px}.drawing-card .plot{padding:0}
- .drawing-card .dw{min-width:310px}
  .drawing-card .between h3{font-size:15px}
  #motionReadout:not(:empty){margin-inline:4px;gap:2px 14px;font-size:13px}#motionReadout b{font-size:20px}
  .worked li,.hints li{padding-left:34px}.math{font-size:15px}
@@ -779,7 +778,7 @@ function drawing(q,label,solved,large=false){
  }
  // The answer is shown once, in the solution panel. Remove the floating duplicate.
  markup=markup.replace(/<rect class="ansb"[^>]*\/><text[^>]*>[^<]*<\/text>/,'');
- const size=large?20:17;
+ const size=large?20:window.innerWidth<=350?19:17;
  const occupied=[];
  const avoid=(l,t,r,b)=>occupied.some(box=>l<box.r&&r>box.l&&t<box.b&&b>box.t);
  // Reserve endpoint dots before fitting the labels.
@@ -890,7 +889,9 @@ function animateAnswer(svgElement, q, onDone = () => {}) {
   svgElement.querySelector('[data-answer-motion]')?.remove();
   // Timing, positions and readout text come from src/drawing/toolpath.mjs.
   const frame = fit(q.b);
-  const move = planToolpath(q.path, ([x,y]) => [frame.ox + frame.s*x, frame.oy - frame.s*y]);
+  // The surrounding stock edges are context, not part of the midpoint cut.
+  const points = q.t === 'Angled cut from a midpoint' ? q.path.slice(1,3) : q.path;
+  const move = planToolpath(points, ([x,y]) => [frame.ox + frame.s*x, frame.oy - frame.s*y]);
   if (!move) return skip();
   const {duration, start} = move;
   const readout = document.getElementById('motionReadout');
